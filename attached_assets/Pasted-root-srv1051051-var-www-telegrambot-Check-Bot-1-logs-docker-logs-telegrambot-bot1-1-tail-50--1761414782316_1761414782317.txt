@@ -1,0 +1,71 @@
+root@srv1051051:/var/www/telegrambot# # Check Bot 1 logs
+docker logs telegrambot-bot1-1 --tail 50
+
+# Also check if the server is responding
+curl http://localhost:5001/health 2>/dev/null || echo "Health check endpoint not found"
+
+# Check all running containers
+docker ps
+      _callback: [Function: RP$callback],
+      uri: [Url],
+      proxy: null,
+      tunnel: true,
+      setHost: true,
+      originalCookieHeader: undefined,
+      _disableCookies: true,
+      _jar: undefined,
+      port: 443,
+      host: 'api.telegram.org',
+      body: 'timeout=10&offset=0',
+      path: '/bot8380884541:AAGnPo47aa36l1nVy0PNC99ecFdwiMa6JoM/getUpdates',
+      httpModule: [Object],
+      agentClass: [Function: Agent],
+      agentOptions: [Object],
+      agent: [Agent],
+      _started: true,
+      href: 'https://api.telegram.org/bot8380884541:AAGnPo47aa36l1nVy0PNC99ecFdwiMa6JoM/getUpdates',
+      req: [ClientRequest],
+      ntick: true,
+      response: [Circular *1],
+      originalHost: 'api.telegram.org',
+      originalHostHeaderName: 'host',
+      responseContent: [Circular *1],
+      _destdata: true,
+      _ended: true,
+      _callbackCalled: true,
+      [Symbol(shapeMode)]: false,
+      [Symbol(kCapture)]: false
+    },
+    toJSON: [Function: responseToJSON],
+    caseless: Caseless { dict: [Object] },
+    body: { ok: false, error_code: 401, description: 'Unauthorized' },
+    [Symbol(shapeMode)]: true,
+    [Symbol(kCapture)]: false,
+    [Symbol(kHeaders)]: {
+      server: 'nginx/1.18.0',
+      date: 'Sat, 25 Oct 2025 17:52:34 GMT',
+      'content-type': 'application/json',
+      'content-length': '58',
+      connection: 'keep-alive',
+      'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'Content-Length,Content-Type,Date,Server,Connection'
+    },
+    [Symbol(kHeadersCount)]: 16,
+    [Symbol(kTrailers)]: null,
+    [Symbol(kTrailersCount)]: 0
+  }
+}
+{"status":"healthy","timestamp":"2025-10-25T17:52:34.401Z","bot_status":"online","bot_error":null}CONTAINER ID   IMAGE                COMMAND                  CREATED              STATUS                        PORTS                                         NAMES
+b2568aaa4904   telegrambot-bot10    "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5010->5000/tcp, [::]:5010->5000/tcp   telegrambot-bot10-1
+d1f772c927d2   telegrambot-bot9     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5009->5000/tcp, [::]:5009->5000/tcp   telegrambot-bot9-1
+bda175a0e676   telegrambot-bot1     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5001->5000/tcp, [::]:5001->5000/tcp   telegrambot-bot1-1
+ae3a9c15c890   telegrambot-bot3     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5003->5000/tcp, [::]:5003->5000/tcp   telegrambot-bot3-1
+0eb5dcf37c60   telegrambot-bot2     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5002->5000/tcp, [::]:5002->5000/tcp   telegrambot-bot2-1
+e554ae95ea3d   telegrambot-bot5     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5005->5000/tcp, [::]:5005->5000/tcp   telegrambot-bot5-1
+7a10327832dc   telegrambot-bot4     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5004->5000/tcp, [::]:5004->5000/tcp   telegrambot-bot4-1
+f0e2bf5f47e4   telegrambot-bot8     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5008->5000/tcp, [::]:5008->5000/tcp   telegrambot-bot8-1
+5d0927bf6cd3   telegrambot-bot7     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5007->5000/tcp, [::]:5007->5000/tcp   telegrambot-bot7-1
+80e224642c2e   telegrambot-bot6     "docker-entrypoint.s…"   About a minute ago   Up About a minute             0.0.0.0:5006->5000/tcp, [::]:5006->5000/tcp   telegrambot-bot6-1
+ed6be4c0a812   postgres:16-alpine   "docker-entrypoint.s…"   About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp   telegrambot-postgres-1
+root@srv1051051:/var/www/telegrambot# 
