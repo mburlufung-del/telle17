@@ -1,0 +1,22 @@
+ => => naming to docker.io/library/telegrambot-bot6                                                               0.0s
+[+] Building 0.0s (0/0)                                                                                 docker:default
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                                                      0.0s 
+ ✔ Container telegrambot-postgres-1  Healthy                                                                      0.0s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot8-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      0.1s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      0.1s 
+npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+npm warn config `--include=optional` to include them.
+npm warn config
+npm warn config       Default value does install optional deps unless otherwise omitted.
+
+> workspace@1.0.0 start
+> NODE_ENV=production tsx server/index.ts
