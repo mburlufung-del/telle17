@@ -1,0 +1,67 @@
+# Add the missing button.back_to_categories key for English (after line 99)
+sed -i "100i\\    'button.back_to_categories': '🔙 Back to Categories'," server/services/i18n-service.ts
+
+# Add for Spanish (find the line number first)
+LINE_ES=$(grep -n "'button.back_to_category': '🔙 Volver a Categoría'" server/services/i18n-service.ts | cut -d: -f1)
+sed -i "${LINE_ES}i\\    'button.back_to_categories': '🔙 Volver a Categorías'," server/services/i18n-service.ts
+
+# Add for French
+LINE_FR=$(grep -n "'button.back_to_category': '🔙 Retour à la Catégorie'" server/services/i18n-service.ts | cut -d: -f1)
+sed -i "${LINE_FR}i\\    'button.back_to_categories': '🔙 Retour aux Catégories'," server/services/i18n-service.ts
+
+# Add for German
+LINE_DE=$(grep -n "'button.back_to_category': '🔙 Zurück zur Kategorie'" server/services/i18n-service.ts | cut -d: -f1) 
+sed -i "${LINE_DE}i\\    'button.back_to_categories': '🔙 Zurück zu Kategorien'," server/services/i18n-service.ts
+
+# Add for Dutch
+LINE_NL=$(grep -n "'button.back_to_category': '🔙 Terug naar Categorie'" server/services/i18n-service.ts | cut -d: -f1) 
+sed -i "${LINE_NL}i\\    'button.back_to_categories': '🔙 Terug naar Categorieën'," server/services/i18n-service.ts
+
+# Verify
+echo "Should show 5 (one per language):"
+grep -c "'button.back_to_categories'" server/services/i18n-service.ts
+
+# Rebuild
+docker-compose down && docker-compose up -d
+
+# Wait and check
+sleep 5
+docker logs telegrambot-bot2-1 --tail 20
+Should show 5 (one per language):
+5
+[+] Running 12/12
+ ✔ Container telegrambot-bot10-1     Removed                                                                      0.8s 
+ ✔ Container telegrambot-bot8-1      Removed                                                                      1.1s 
+ ✔ Container telegrambot-bot1-1      Removed                                                                      0.9s 
+ ✔ Container telegrambot-bot6-1      Removed                                                                      0.7s 
+ ✔ Container telegrambot-bot9-1      Removed                                                                      1.0s 
+ ✔ Container telegrambot-bot2-1      Removed                                                                      0.8s 
+ ✔ Container telegrambot-bot7-1      Removed                                                                      1.0s 
+ ✔ Container telegrambot-bot5-1      Removed                                                                      0.7s 
+ ✔ Container telegrambot-bot4-1      Removed                                                                      1.1s 
+ ✔ Container telegrambot-bot3-1      Removed                                                                      0.9s 
+ ✔ Container telegrambot-postgres-1  Removed                                                                      0.1s 
+ ✔ Network telegrambot_default       Removed                                                                      0.1s 
+[+] Building 0.0s (0/0)                                                                                 docker:default
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                                                      0.0s 
+ ✔ Container telegrambot-postgres-1  Healthy                                                                      0.0s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot8-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      0.1s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      0.1s 
+npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+npm warn config `--include=optional` to include them.
+npm warn config
+npm warn config       Default value does install optional deps unless otherwise omitted.
+
+> workspace@1.0.0 start
+> NODE_ENV=production tsx server/index.ts
+
+root@srv1051051:/var/www/telegrambot# 
