@@ -1,0 +1,240 @@
+root@srv1051051:/var/www/telegrambot# docker logs telegrambot-bot1-1 --tail 50
+Error response from daemon: No such container: telegrambot-bot1-1
+root@srv1051051:/var/www/telegrambot# cp server/services/i18n-service.ts.backup server/services/i18n-service.ts
+root@srv1051051:/var/www/telegrambot# echo "=== File size check ==="
+ls -lh server/services/i18n-service.ts
+=== File size check ===
+-rw-r--r-- 1 root root 66K Oct 25 17:21 server/services/i18n-service.ts
+root@srv1051051:/var/www/telegrambot# python3 << 'PYTHON_EOF'
+# Read the file
+with open('server/services/i18n-service.ts', 'r') as f:
+    content = f.read()
+# Define the new keys to add
+translations = {
+    "back_to_categories: '🔙 Back to Categories',": """back_to_categories: '🔙 Back to Categories',
+      back_to_category: '🔙 Back to Category',
+      back_to_product: '🔙 Back to Product',
+      back_to_cart: '🔙 Back to Cart',
+      back_to_delivery: '🔙 Back to Delivery',
+      view_products_in: '📦 View Products in {category} ({count})',""",
+    
+    "back_to_categories: '🔙 Volver a Categorías',": """back_to_categories: '🔙 Volver a Categorías',
+      back_to_category: '🔙 Volver a Categoría',
+      back_to_product: '🔙 Volver al Producto',
+      back_to_cart: '🔙 Volver al Carrito',
+      back_to_delivery: '🔙 Volver a Entrega',
+      view_products_in: '📦 Ver Productos en {category} ({count})',""",
+    
+    "back_to_categories: '🔙 Retour aux Catégories',": """back_to_categories: '🔙 Retour aux Catégories',
+      back_to_category: '🔙 Retour à la Catégorie',
+      back_to_product: '🔙 Retour au Produit',
+      back_to_cart: '🔙 Retour au Panier',
+      back_to_delivery: '🔙 Retour à la Livraison',
+      view_products_in: '📦 Voir les Produits dans {category} ({count})',""",
+    
+    "back_to_categories: '🔙 Zurück zu Kategorien',": """back_to_categories: '🔙 Zurück zu Kategorien',
+      back_to_category: '🔙 Zurück zur Kategorie',
+      back_to_product: '🔙 Zurück zum Produkt',
+      back_to_cart: '🔙 Zurück zum Warenkorb',
+      back_to_delivery: '🔙 Zurück zur Lieferung',
+      view_products_in: '📦 Produkte anzeigen in {category} ({count})',""",
+    
+    "back_to_categories: '🔙 Terug naar Categorieën',": """back_to_categories: '🔙 Terug naar Categorieën',
+      back_to_category: '🔙 Terug naar Categorie',
+      back_to_product: '🔙 Terug naar Product',
+      back_to_cart: '🔙 Terug naar Winkelwagen',
+      back_to_delivery: '🔙 Terug naar Levering',
+      view_products_in: '📦 Bekijk Producten in {category} ({count})',"""
+}
+# Apply replacements only once
+for old, new in translations.items():
+PYTHON_EOFTranslation keys added successfully!")) as f:ent.split(old)[0]:
+✅ Translation keys added successfully!
+root@srv1051051:/var/www/telegrambot# echo "=== Verification ==="
+echo "Should show 5 (one per language):"
+grep -c "back_to_product" server/services/i18n-service.ts
+=== Verification ===
+Should show 5 (one per language):
+0
+root@srv1051051:/var/www/telegrambot# echo "File size after update:"
+ls -lh server/services/i18n-service.ts
+File size after update:
+-rw-r--r-- 1 root root 66K Oct 25 17:22 server/services/i18n-service.ts
+root@srv1051051:/var/www/telegrambot# # Step 5: Rebuild containers
+echo "=== Rebuilding containers ==="
+docker-compose down
+=== Rebuilding containers ===
+root@srv1051051:/var/www/telegrambot# docker-compose down
+root@srv1051051:/var/www/telegrambot# docker-compose up -d --build
+[+] Building 1.3s (47/83)                                                                               docker:default
+ => [bot3 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot10 internal] load build definition from Dockerfile                                                        0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot1 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot8 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot6 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot4 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot5 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot1 internal] load metadata for docker.io/library/node:20-alpine                                            0.7s
+ => [bot2 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot9 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot7 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot8 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot10 internal] load .dockerignore                                                                           0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot3 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot7 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.1s
+ => [bot2 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.1s
+ => [bot5 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot4 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.1s
+ => [bot9 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot1 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot6 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot2 1/6] FROM docker.io/library/node:20-alpine@sha256:6178e78b972f79c335df281f4b7674a2d85071aae2af020ffa39  0.0s
+ => [bot10 internal] load build context                                                                           0.2s
+ => => transferring context: 107.69kB                                                                             0.2s
+ => [bot6 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.3s
+ => [bot1 internal] load build context                                                                            0.2s
+ => => transferring context: 107.69kB                                                                             0.2s
+ => [bot3 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.4s
+ => [bot9 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.4s
+ => [bot5 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.4s
+ => [bot8 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.3s
+ => [bot4 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.4s
+ => [bot7 internal] load build context                                                                            0.1s
+ => => transferring context: 107.69kB                                                                             0.1s
+ => [bot2 internal] load build context                                                                            0.4s
+ => => transferring context: 107.69kB                                                                             0.4s
+ => CACHED [bot10 2/6] WORKDIR /app                                                                               0.0s
+ => CACHED [bot10 3/6] COPY package*.json ./                                                                      0.0s
+ => CACHED [bot10 4/6] RUN npm install                                                                            0.0s
+ => CACHED [bot10 5/6] COPY . .                                                                                   0.0s
+ => CACHED [bot2 6/6] RUN npm run build                                                                           0.0s
+ => [bot10] exporting to image                                                                                    0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:dcb348c134b2a23e09a2ee472fb211258f4075c79d5baa856f4f9bacd367389e                      0.0s
+ => => naming to docker.io/library/telegrambot-bot10                                                              0.0s
+ => [bot1] exporting to image                                                                                     0.1s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:c9745883d80e9763d4802d0f9c58386808bf92e89f9c88ea697764a600a2487f                      0.1s
+ => => naming to docker.io/library/telegrambot-bot1                                                               0.0s
+ => [bot7] exporting to image                                                                                     0.1s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:fe938b6fe7fdf2099246adaddfaf854e2859eb602dd42be3e2c19740b85a5c2f                      0.1s
+ => => naming to docker.io/library/telegrambot-bot7                                                               0.0s
+ => [bot6] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:4e7827a5924cc6da2d77f84c0194e4da13e710e17b98c8201a4f4225a9f5f538                      0.0s
+ => => naming to docker.io/library/telegrambot-bot6                                                               0.0s
+ => [bot8] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:44ab2a768ca5acd87a8f02488e92e3361e906b7edc3738869dfad5bfaf4f25df                      0.0s
+ => => naming to docker.io/library/telegrambot-bot8                                                               0.0s
+ => [bot9] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:f2b75592bc17f114753eee6d20a6c76c797ecb1ee9fdad424fe21cb79fd1bae1                      0.0s
+ => => naming to docker.io/library/telegrambot-bot9                                                               0.0s
+ => [bot3] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:f577dbbb1852b37c51efcf1e94f7418d0249d485682f7f6f91dc2a6097df9a83                      0.0s
+ => => naming to docker.io/library/telegrambot-bot3                                                               0.0s
+ => [bot5] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:896a1550ae722f8a567cce900fa59d28890a834815f1334cccd9e326c0128ef8                      0.0s
+ => => naming to docker.io/library/telegrambot-bot5                                                               0.0s
+ => [bot4] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:abc9ad080ea5fa342dd859108b36d19df347bb924720268ce7e961ecc73de1a5                      0.0s
+ => => naming to docker.io/library/telegrambot-bot4                                                               0.0s
+ => [bot2] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:37aa6585e6443d9bf73b5159ee9bbe0222555026458c74b0bc1c71b3912951d3                      0.0s
+ => => naming to docker.io/library/telegrambot-bot2                                                               0.0s
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                                                      0.0s 
+ ✔ Container telegrambot-postgres-1  Healthy                                                                      0.0s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot8-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      0.1s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      0.1s 
+root@srv1051051:/var/www/telegrambot# # Step 6: Wait for containers to start
+sleep 5
+root@srv1051051:/var/www/telegrambot# echo "=== Container Status ==="
+docker ps
+=== Container Status ===
+CONTAINER ID   IMAGE                COMMAND                  CREATED          STATUS                    PORTS                                         NAMES
+4d70b5e563aa   telegrambot-bot8     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5008->5000/tcp, [::]:5008->5000/tcp   telegrambot-bot8-1
+61c7c9f0ca18   telegrambot-bot1     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5001->5000/tcp, [::]:5001->5000/tcp   telegrambot-bot1-1
+6f71bf432fbb   telegrambot-bot4     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5004->5000/tcp, [::]:5004->5000/tcp   telegrambot-bot4-1
+4ffe1735151e   telegrambot-bot10    "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5010->5000/tcp, [::]:5010->5000/tcp   telegrambot-bot10-1
+a232c0e24cda   telegrambot-bot2     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5002->5000/tcp, [::]:5002->5000/tcp   telegrambot-bot2-1
+02ec92f55de9   telegrambot-bot6     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5006->5000/tcp, [::]:5006->5000/tcp   telegrambot-bot6-1
+f82cdfc0066a   telegrambot-bot7     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5007->5000/tcp, [::]:5007->5000/tcp   telegrambot-bot7-1
+1583d6cd31c6   telegrambot-bot5     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5005->5000/tcp, [::]:5005->5000/tcp   telegrambot-bot5-1
+770dcbb8c0f2   telegrambot-bot3     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5003->5000/tcp, [::]:5003->5000/tcp   telegrambot-bot3-1
+83804a9b198e   telegrambot-bot9     "docker-entrypoint.s…"   36 seconds ago   Up 24 seconds             0.0.0.0:5009->5000/tcp, [::]:5009->5000/tcp   telegrambot-bot9-1
+d59f5d68542c   postgres:16-alpine   "docker-entrypoint.s…"   36 seconds ago   Up 35 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp   telegrambot-postgres-1
+root@srv1051051:/var/www/telegrambot# echo "=== Bot 1 Logs ==="
+docker logs telegrambot-bot1-1 --tail 30
+=== Bot 1 Logs ===
+      response: [Circular *1],
+      originalHost: 'api.telegram.org',
+      originalHostHeaderName: 'host',
+      responseContent: [Circular *1],
+      _destdata: true,
+      _ended: true,
+      _callbackCalled: true,
+      [Symbol(shapeMode)]: false,
+      [Symbol(kCapture)]: false
+    },
+    toJSON: [Function: responseToJSON],
+    caseless: Caseless { dict: [Object] },
+    body: { ok: false, error_code: 401, description: 'Unauthorized' },
+    [Symbol(shapeMode)]: true,
+    [Symbol(kCapture)]: false,
+    [Symbol(kHeaders)]: {
+      server: 'nginx/1.18.0',
+      date: 'Sat, 25 Oct 2025 17:30:20 GMT',
+      'content-type': 'application/json',
+      'content-length': '58',
+      connection: 'keep-alive',
+      'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'Content-Length,Content-Type,Date,Server,Connection'
+    },
+    [Symbol(kHeadersCount)]: 16,
+    [Symbol(kTrailers)]: null,
+    [Symbol(kTrailersCount)]: 0
+  }
+}
+root@srv1051051:/var/www/telegrambot# 
