@@ -1,0 +1,65 @@
+root@srv1051051:/var/www/telegrambot# cd /var/www/telegrambot
+
+# Verify .env file content
+cat .env | head -15
+
+# Force Docker Compose to re-read .env by stopping and recreating containers
+docker-compose down
+docker-compose up -d --force-recreate
+
+# Wait a moment
+sleep 5
+
+# Check the logs
+docker logs telegrambot-bot1-1 --tail 30
+# Database Configuration
+DATABASE_URL=postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+
+# Bot Tokens (Replace with your actual tokens)
+BOT1_TOKEN=8380884541:AAGnPo47aa36l1nVy0PNC99ecFdwiMa6JoM
+BOT2_TOKEN=8061353646:AAHvaeFYPGp5z3Xs40q5RBiQ5bMpPE15SHI
+BOT3_TOKEN=8193697763:AAEaHmd4CdfTwfpd8jqs0qSDfftvY9dHc8U
+BOT4_TOKEN=8380884541:AAGnPo47aa36l1nVy0PNC99ecFdwiMa6JoM
+BOT5_TOKEN=
+BOT6_TOKEN=
+BOT7_TOKEN=
+BOT8_TOKEN=
+BOT9_TOKEN=
+BOT10_TOKEN=
+
+[+] Running 12/11
+ ✔ Container telegrambot-bot8-1      Removed                                                                      0.4s 
+ ✔ Container telegrambot-bot10-1     Removed                                                                      0.5s 
+ ✔ Container telegrambot-bot7-1      Removed                                                                      0.9s 
+ ✔ Container telegrambot-bot3-1      Removed                                                                      0.8s 
+ ✔ Container telegrambot-bot4-1      Removed                                                                      0.8s 
+ ✔ Container telegrambot-bot6-1      Removed                                                                      0.7s 
+ ✔ Container telegrambot-bot5-1      Removed                                                                      0.7s 
+ ✔ Container telegrambot-bot9-1      Removed                                                                      0.9s 
+ ✔ Container telegrambot-bot1-1      Removed                                                                      0.6s 
+ ✔ Container telegrambot-bot2-1      Removed                                                                      0.6s 
+ ✔ Container telegrambot-postgres-1  Removed                                                                      0.1s 
+ ✔ Network telegrambot_default       Removed                                                                      0.1s 
+[+] Building 0.0s (0/0)                                                                                 docker:default
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                                                      0.0s 
+ ✔ Container telegrambot-postgres-1  Healthy                                                                      0.0s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      0.1s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      0.0s 
+ ✔ Container telegrambot-bot8-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      0.0s 
+npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+npm warn config `--include=optional` to include them.
+npm warn config
+npm warn config       Default value does install optional deps unless otherwise omitted.
+
+> workspace@1.0.0 start
+> NODE_ENV=production tsx server/index.ts
+
+root@srv1051051:/var/www/telegrambot# 
