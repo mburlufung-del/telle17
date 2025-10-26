@@ -1,0 +1,47 @@
+root@srv1051051:/var/www/telegrambot# # Check if any bots successfully initialized
+docker-compose logs | grep "Bot initialization completed successfully"
+
+# Check Bot 1 specifically
+docker-compose logs bot1 --tail=30
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot1-1      | 07:33:48 PM [express] ✅ Bot initialization completed successfully
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot1-1  |       response: [Circular *1],
+telegrambot-bot1-1  |       originalHost: 'api.telegram.org',
+telegrambot-bot1-1  |       originalHostHeaderName: 'host',
+telegrambot-bot1-1  |       responseContent: [Circular *1],
+telegrambot-bot1-1  |       _destdata: true,
+telegrambot-bot1-1  |       _ended: true,
+telegrambot-bot1-1  |       _callbackCalled: true,
+telegrambot-bot1-1  |       [Symbol(shapeMode)]: false,
+telegrambot-bot1-1  |       [Symbol(kCapture)]: false
+telegrambot-bot1-1  |     },
+telegrambot-bot1-1  |     toJSON: [Function: responseToJSON],
+telegrambot-bot1-1  |     caseless: Caseless { dict: [Object] },
+telegrambot-bot1-1  |     body: { ok: false, error_code: 401, description: 'Unauthorized' },
+telegrambot-bot1-1  |     [Symbol(shapeMode)]: true,
+telegrambot-bot1-1  |     [Symbol(kCapture)]: false,
+telegrambot-bot1-1  |     [Symbol(kHeaders)]: {
+telegrambot-bot1-1  |       server: 'nginx/1.18.0',
+telegrambot-bot1-1  |       date: 'Sun, 26 Oct 2025 23:42:24 GMT',
+telegrambot-bot1-1  |       'content-type': 'application/json',
+telegrambot-bot1-1  |       'content-length': '58',
+telegrambot-bot1-1  |       connection: 'keep-alive',
+telegrambot-bot1-1  |       'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+telegrambot-bot1-1  |       'access-control-allow-origin': '*',
+telegrambot-bot1-1  |       'access-control-expose-headers': 'Content-Length,Content-Type,Date,Server,Connection'
+telegrambot-bot1-1  |     },
+telegrambot-bot1-1  |     [Symbol(kHeadersCount)]: 16,
+telegrambot-bot1-1  |     [Symbol(kTrailers)]: null,
+telegrambot-bot1-1  |     [Symbol(kTrailersCount)]: 0
+telegrambot-bot1-1  |   }
+telegrambot-bot1-1  | }
+root@srv1051051:/var/www/telegrambot# 
