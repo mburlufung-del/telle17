@@ -26,7 +26,7 @@ const productFormSchema = z.object({
   compareAtPrice: z.string().optional(),
   currencyCode: z.string().length(3, "Invalid currency code"),
   stock: z.number().min(0, "Stock must be non-negative"),
-  minOrderQuantity: z.number().min(1, "Minimum order quantity must be at least 1"),
+  minOrderQuantity: z.number().min(0, "Minimum order quantity must be non-negative"),
   maxOrderQuantity: z.number().optional(),
   imageUrl: z.string().optional(),
   categoryId: z.string().min(1, "Category is required"),
