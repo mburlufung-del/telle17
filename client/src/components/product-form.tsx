@@ -19,21 +19,42 @@ import ObjectUploader from "@/components/object-uploader";
 import PricingTiers from "@/components/pricing-tiers";
 import InlinePricingTiers, { type PricingTierData } from "@/components/inline-pricing-tiers";
 
-const productFormSchema = z.object({
-  name: z.string().min(1, "Product name is required"),
-  description: z.string().min(1, "Description is required"),
-  price: z.string().min(1, "Price is required"),
-  compareAtPrice: z.string().optional(),
-  currencyCode: z.string().length(3, "Invalid currency code"),
-  stock: z.number().min(0, "Stock must be non-negative"),
-  minOrderQuantity: z.number().min(0, "Minimum order quantity must be non-negative"),
-  maxOrderQuantity: z.number().optional(),
-  imageUrl: z.string().optional(),
-  categoryId: z.string().min(1, "Category is required"),
-  unit: z.string().min(1, "Measurement unit is required"),
-  isActive: z.boolean(),
-  isFeatured: z.boolean(),
-});
+// Helper function to detect which bot we're managing based on current port
+const getCurrentBotNumber = (): number => {
+  const port = window.location.port;
+  if (port.startsWith('500')) {
+    const botNum = parseInt(port.slice(-1));
+    if (botNum >= 0 && botNum <= 9) return botNum;
+    return parseInt(port.slice(-2));
+  }
+  return 1; // Default to bot1
+};
+
+// Dynamic schema based on bot number
+const createProductFormSchema = () => {
+  const botNumber = getCurrentBotNumber();
+  const isBot5to10 = botNumber >= 5 && botNumber <= 10;
+  
+  return z.object({
+    name: z.string().min(1, "Product name is required"),
+    description: z.string().min(1, "Description is required"),
+    price: z.string().min(1, "Price is required"),
+    compareAtPrice: z.string().optional(),
+    currencyCode: z.string().length(3, "Invalid currency code"),
+    stock: z.number().min(0, "Stock must be non-negative"),
+    minOrderQuantity: isBot5to10 
+      ? z.number().min(0, "Minimum order quantity must be non-negative")
+      : z.number().min(1, "Minimum order quantity must be at least 1"),
+    maxOrderQuantity: z.number().optional(),
+    imageUrl: z.string().optional(),
+    categoryId: z.string().min(1, "Category is required"),
+    unit: z.string().min(1, "Measurement unit is required"),
+    isActive: z.boolean(),
+    isFeatured: z.boolean(),
+  });
+};
+
+const productFormSchema = createProductFormSchema();
 
 type ProductFormData = z.infer<typeof productFormSchema>;
 
