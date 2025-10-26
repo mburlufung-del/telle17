@@ -1,0 +1,365 @@
+root@srv1051051:~# cd /var/www/telegrambot
+
+# Check if containers are running
+docker-compose ps
+
+# Check recent logs for errors
+docker-compose logs --tail=50
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+NAME                     IMAGE                COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+telegrambot-bot1-1       telegrambot-bot1     "docker-entrypoint.s…"   bot1       7 minutes ago   Up 6 minutes             0.0.0.0:5001->5000/tcp, :::5001->5000/tcp
+telegrambot-bot10-1      telegrambot-bot10    "docker-entrypoint.s…"   bot10      7 minutes ago   Up 6 minutes             0.0.0.0:5010->5000/tcp, :::5010->5000/tcp
+telegrambot-bot2-1       telegrambot-bot2     "docker-entrypoint.s…"   bot2       7 minutes ago   Up 6 minutes             0.0.0.0:5002->5000/tcp, :::5002->5000/tcp
+telegrambot-bot3-1       telegrambot-bot3     "docker-entrypoint.s…"   bot3       7 minutes ago   Up 6 minutes             0.0.0.0:5003->5000/tcp, :::5003->5000/tcp
+telegrambot-bot4-1       telegrambot-bot4     "docker-entrypoint.s…"   bot4       7 minutes ago   Up 6 minutes             0.0.0.0:5004->5000/tcp, :::5004->5000/tcp
+telegrambot-bot5-1       telegrambot-bot5     "docker-entrypoint.s…"   bot5       7 minutes ago   Up 3 minutes             0.0.0.0:5005->5000/tcp, :::5005->5000/tcp
+telegrambot-bot6-1       telegrambot-bot6     "docker-entrypoint.s…"   bot6       7 minutes ago   Up 6 minutes             0.0.0.0:5006->5000/tcp, :::5006->5000/tcp
+telegrambot-bot7-1       telegrambot-bot7     "docker-entrypoint.s…"   bot7       7 minutes ago   Up 6 minutes             0.0.0.0:5007->5000/tcp, :::5007->5000/tcp
+telegrambot-bot8-1       telegrambot-bot8     "docker-entrypoint.s…"   bot8       7 minutes ago   Up 6 minutes             0.0.0.0:5008->5000/tcp, :::5008->5000/tcp
+telegrambot-bot9-1       telegrambot-bot9     "docker-entrypoint.s…"   bot9       7 minutes ago   Up 6 minutes             0.0.0.0:5009->5000/tcp, :::5009->5000/tcp
+telegrambot-postgres-1   postgres:16-alpine   "docker-entrypoint.s…"   postgres   7 minutes ago   Up 7 minutes (healthy)   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot3-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot3-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot3-1  | npm warn config
+telegrambot-bot3-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot3-1  | 
+telegrambot-bot3-1  | > workspace@1.0.0 start
+telegrambot-bot3-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot3-1  | 
+telegrambot-bot3-1  | ✅ Initializing storage for Bot ID: 8193697763
+telegrambot-bot3-1  | 07:33:45 PM [express] 🔧 Setting up API routes...
+telegrambot-bot3-1  | 07:33:47 PM [express] ✅ API routes registered
+telegrambot-bot3-1  | 07:33:47 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot3-1  | 07:33:47 PM [express] ✅ Static file serving configured
+telegrambot-bot3-1  | 07:33:47 PM [express] 🚀 Server started on port 5000
+telegrambot-bot3-1  | 07:33:47 PM [express] ✅ Health check available at / and /health
+telegrambot-bot3-1  | 07:33:47 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot3-1  | 07:33:47 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot3-1  | Cleared webhook
+telegrambot-bot3-1  | 07:33:57 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot3-1  | 07:33:57 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot3-1  | 07:33:58 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-postgres-1  | 2025-10-26 23:33:24.112 UTC [1] LOG:  starting PostgreSQL 16.10 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+telegrambot-postgres-1  | 2025-10-26 23:33:24.112 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+telegrambot-postgres-1  | 2025-10-26 23:33:24.112 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+telegrambot-postgres-1  | 2025-10-26 23:33:24.114 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+telegrambot-postgres-1  | 2025-10-26 23:33:24.117 UTC [28] LOG:  database system was shut down at 2025-10-26 23:33:05 UTC
+telegrambot-postgres-1  | 2025-10-26 23:33:24.122 UTC [1] LOG:  database system is ready to accept connections
+telegrambot-postgres-1  | 2025-10-26 23:33:34.124 UTC [38] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:33:44.470 UTC [45] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:33:54.532 UTC [62] FATAL:  database "teleshopuser" does not exist
+telegrambot-bot8-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot8-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot8-1      | npm warn config
+telegrambot-bot8-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot8-1      | 
+telegrambot-bot8-1      | > workspace@1.0.0 start
+telegrambot-bot8-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot8-1      | 
+telegrambot-bot8-1      | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot8-1      | ✅ Initializing storage for Bot ID: default
+telegrambot-bot8-1      | 07:33:46 PM [express] 🔧 Setting up API routes...
+telegrambot-bot8-1      | 07:33:48 PM [express] ✅ API routes registered
+telegrambot-bot8-1      | 07:33:48 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot8-1      | 07:33:48 PM [express] ✅ Static file serving configured
+telegrambot-bot8-1      | 07:33:48 PM [express] 🚀 Server started on port 5000
+telegrambot-bot8-1      | 07:33:48 PM [express] ✅ Health check available at / and /health
+telegrambot-bot8-1      | 07:33:48 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot8-1      | 07:33:48 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot8-1      | 07:33:48 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot8-1      | 07:33:48 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot8-1      | Full error: Error: No bot token configured
+telegrambot-bot8-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot8-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot8-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot8-1      | 07:33:48 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot8-1      | 07:33:48 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-postgres-1  | 2025-10-26 23:34:04.573 UTC [70] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:34:14.616 UTC [77] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:34:24.657 UTC [85] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:34:34.697 UTC [92] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:34:44.739 UTC [100] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:34:54.780 UTC [107] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:04.825 UTC [114] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:14.867 UTC [121] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:24.907 UTC [129] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:34.946 UTC [136] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:44.988 UTC [144] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:35:55.032 UTC [151] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:05.078 UTC [159] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:15.119 UTC [166] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:25.160 UTC [174] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:35.200 UTC [181] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:45.239 UTC [189] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:36:55.284 UTC [196] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:05.327 UTC [204] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:15.388 UTC [211] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:25.430 UTC [220] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:35.471 UTC [227] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:45.518 UTC [235] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:37:55.556 UTC [242] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:05.596 UTC [250] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:15.645 UTC [257] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:24.217 UTC [26] LOG:  checkpoint starting: time
+telegrambot-postgres-1  | 2025-10-26 23:38:24.223 UTC [26] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.006 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/2290E98, redo lsn=0/2290E60
+telegrambot-postgres-1  | 2025-10-26 23:38:25.688 UTC [265] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:35.738 UTC [272] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:45.783 UTC [280] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:38:55.828 UTC [288] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:05.871 UTC [296] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:15.914 UTC [303] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:25.953 UTC [311] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:35.992 UTC [318] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:46.033 UTC [327] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:39:56.074 UTC [334] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:40:06.120 UTC [342] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:40:16.161 UTC [349] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 23:40:26.199 UTC [357] FATAL:  database "teleshopuser" does not exist
+telegrambot-bot1-1      |       _callback: [Function: RP$callback],
+telegrambot-bot1-1      |       uri: [Url],
+telegrambot-bot1-1      |       proxy: null,
+telegrambot-bot1-1      |       tunnel: true,
+telegrambot-bot1-1      |       setHost: true,
+telegrambot-bot1-1      |       originalCookieHeader: undefined,
+telegrambot-bot1-1      |       _disableCookies: true,
+telegrambot-bot1-1      |       _jar: undefined,
+telegrambot-bot1-1      |       port: 443,
+telegrambot-bot1-1      |       host: 'api.telegram.org',
+telegrambot-bot1-1      |       body: 'timeout=10&offset=0',
+telegrambot-bot1-1      |       path: '/bot8119874752:AAH-qEFJ1M4G96rjNnXHVPpv6Y9CW0sK4Uw/getUpdates',
+telegrambot-bot1-1      |       httpModule: [Object],
+telegrambot-bot1-1      |       agentClass: [Function: Agent],
+telegrambot-bot1-1      |       agentOptions: [Object],
+telegrambot-bot1-1      |       agent: [Agent],
+telegrambot-bot1-1      |       _started: true,
+telegrambot-bot1-1      |       href: 'https://api.telegram.org/bot8119874752:AAH-qEFJ1M4G96rjNnXHVPpv6Y9CW0sK4Uw/getUpdates',
+telegrambot-bot1-1      |       req: [ClientRequest],
+telegrambot-bot1-1      |       ntick: true,
+telegrambot-bot1-1      |       response: [Circular *1],
+telegrambot-bot1-1      |       originalHost: 'api.telegram.org',
+telegrambot-bot1-1      |       originalHostHeaderName: 'host',
+telegrambot-bot1-1      |       responseContent: [Circular *1],
+telegrambot-bot1-1      |       _destdata: true,
+telegrambot-bot1-1      |       _ended: true,
+telegrambot-bot1-1      |       _callbackCalled: true,
+telegrambot-bot1-1      |       [Symbol(shapeMode)]: false,
+telegrambot-bot1-1      |       [Symbol(kCapture)]: false
+telegrambot-bot1-1      |     },
+telegrambot-bot1-1      |     toJSON: [Function: responseToJSON],
+telegrambot-bot1-1      |     caseless: Caseless { dict: [Object] },
+telegrambot-bot1-1      |     body: { ok: false, error_code: 401, description: 'Unauthorized' },
+telegrambot-bot1-1      |     [Symbol(shapeMode)]: true,
+telegrambot-bot1-1      |     [Symbol(kCapture)]: false,
+telegrambot-bot1-1      |     [Symbol(kHeaders)]: {
+telegrambot-bot1-1      |       server: 'nginx/1.18.0',
+telegrambot-bot1-1      |       date: 'Sun, 26 Oct 2025 23:40:33 GMT',
+telegrambot-bot1-1      |       'content-type': 'application/json',
+telegrambot-bot1-1      |       'content-length': '58',
+telegrambot-bot1-1      |       connection: 'keep-alive',
+telegrambot-bot1-1      |       'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+telegrambot-bot1-1      |       'access-control-allow-origin': '*',
+telegrambot-bot1-1      |       'access-control-expose-headers': 'Content-Length,Content-Type,Date,Server,Connection'
+telegrambot-bot1-1      |     },
+telegrambot-bot1-1      |     [Symbol(kHeadersCount)]: 16,
+telegrambot-bot1-1      |     [Symbol(kTrailers)]: null,
+telegrambot-bot1-1      |     [Symbol(kTrailersCount)]: 0
+telegrambot-bot1-1      |   }
+telegrambot-bot1-1      | }
+telegrambot-bot4-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot4-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot4-1      | npm warn config
+telegrambot-bot4-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot4-1      | 
+telegrambot-bot4-1      | > workspace@1.0.0 start
+telegrambot-bot4-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot4-1      | 
+telegrambot-bot4-1      | ✅ Initializing storage for Bot ID: 8467452442
+telegrambot-bot4-1      | 07:33:47 PM [express] 🔧 Setting up API routes...
+telegrambot-bot4-1      | 07:33:48 PM [express] ✅ API routes registered
+telegrambot-bot4-1      | 07:33:48 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot4-1      | 07:33:48 PM [express] ✅ Static file serving configured
+telegrambot-bot4-1      | 07:33:48 PM [express] 🚀 Server started on port 5000
+telegrambot-bot4-1      | 07:33:48 PM [express] ✅ Health check available at / and /health
+telegrambot-bot4-1      | 07:33:48 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot4-1      | 07:33:48 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot4-1      | Cleared webhook
+telegrambot-bot4-1      | 07:33:58 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot4-1      | 07:33:58 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot4-1      | 07:33:58 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot2-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot2-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot2-1      | npm warn config
+telegrambot-bot2-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot2-1      | 
+telegrambot-bot2-1      | > workspace@1.0.0 start
+telegrambot-bot2-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot2-1      | 
+telegrambot-bot2-1      | ✅ Initializing storage for Bot ID: 8411974702
+telegrambot-bot2-1      | 07:33:47 PM [express] 🔧 Setting up API routes...
+telegrambot-bot2-1      | 07:33:48 PM [express] ✅ API routes registered
+telegrambot-bot2-1      | 07:33:48 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot2-1      | 07:33:48 PM [express] ✅ Static file serving configured
+telegrambot-bot2-1      | 07:33:48 PM [express] 🚀 Server started on port 5000
+telegrambot-bot2-1      | 07:33:48 PM [express] ✅ Health check available at / and /health
+telegrambot-bot2-1      | 07:33:48 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot2-1      | 07:33:48 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot2-1      | Cleared webhook
+telegrambot-bot2-1      | 07:33:58 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot2-1      | 07:33:58 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot2-1      | 07:33:59 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot5-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot5-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot5-1      | npm warn config
+telegrambot-bot5-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot5-1      | 
+telegrambot-bot5-1      | > workspace@1.0.0 start
+telegrambot-bot5-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot5-1      | 
+telegrambot-bot5-1      | ✅ Initializing storage for Bot ID: 8249809338
+telegrambot-bot5-1      | 07:33:46 PM [express] 🔧 Setting up API routes...
+telegrambot-bot5-1      | 07:33:47 PM [express] ✅ API routes registered
+telegrambot-bot5-1      | 07:33:47 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot5-1      | 07:33:47 PM [express] ✅ Static file serving configured
+telegrambot-bot5-1      | 07:33:47 PM [express] 🚀 Server started on port 5000
+telegrambot-bot5-1      | 07:33:47 PM [express] ✅ Health check available at / and /health
+telegrambot-bot5-1      | 07:33:47 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot5-1      | 07:33:47 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot5-1      | Cleared webhook
+telegrambot-bot5-1      | 07:33:57 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot5-1      | 07:33:57 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot5-1      | 07:33:58 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot5-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot5-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot5-1      | npm warn config
+telegrambot-bot5-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot5-1      | 
+telegrambot-bot5-1      | > workspace@1.0.0 start
+telegrambot-bot5-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot5-1      | 
+telegrambot-bot5-1      | ✅ Initializing storage for Bot ID: 8249809338
+telegrambot-bot5-1      | 07:37:15 PM [express] 🔧 Setting up API routes...
+telegrambot-bot5-1      | 07:37:15 PM [express] ✅ API routes registered
+telegrambot-bot5-1      | 07:37:15 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot5-1      | 07:37:15 PM [express] ✅ Static file serving configured
+telegrambot-bot5-1      | 07:37:15 PM [express] 🚀 Server started on port 5000
+telegrambot-bot5-1      | 07:37:15 PM [express] ✅ Health check available at / and /health
+telegrambot-bot5-1      | 07:37:15 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot5-1      | 07:37:15 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot5-1      | Cleared webhook
+telegrambot-bot5-1      | 07:37:25 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot5-1      | 07:37:25 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot5-1      | 07:37:25 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot10-1     | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot10-1     | npm warn config `--include=optional` to include them.
+telegrambot-bot10-1     | npm warn config
+telegrambot-bot10-1     | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot10-1     | 
+telegrambot-bot10-1     | > workspace@1.0.0 start
+telegrambot-bot10-1     | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot10-1     | 
+telegrambot-bot10-1     | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot10-1     | ✅ Initializing storage for Bot ID: default
+telegrambot-bot10-1     | 07:33:45 PM [express] 🔧 Setting up API routes...
+telegrambot-bot10-1     | 07:33:47 PM [express] ✅ API routes registered
+telegrambot-bot10-1     | 07:33:47 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot10-1     | 07:33:47 PM [express] ✅ Static file serving configured
+telegrambot-bot10-1     | 07:33:47 PM [express] 🚀 Server started on port 5000
+telegrambot-bot10-1     | 07:33:47 PM [express] ✅ Health check available at / and /health
+telegrambot-bot10-1     | 07:33:47 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot10-1     | 07:33:47 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot10-1     | 07:33:48 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot10-1     | 07:33:48 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot10-1     | Full error: Error: No bot token configured
+telegrambot-bot10-1     |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot10-1     |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot10-1     |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot10-1     | 07:33:48 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot10-1     | 07:33:48 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot7-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot7-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot7-1      | npm warn config
+telegrambot-bot7-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot7-1      | 
+telegrambot-bot7-1      | > workspace@1.0.0 start
+telegrambot-bot7-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot7-1      | 
+telegrambot-bot7-1      | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot7-1      | ✅ Initializing storage for Bot ID: default
+telegrambot-bot7-1      | 07:33:48 PM [express] 🔧 Setting up API routes...
+telegrambot-bot7-1      | 07:33:49 PM [express] ✅ API routes registered
+telegrambot-bot7-1      | 07:33:49 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot7-1      | 07:33:49 PM [express] ✅ Static file serving configured
+telegrambot-bot7-1      | 07:33:49 PM [express] 🚀 Server started on port 5000
+telegrambot-bot7-1      | 07:33:49 PM [express] ✅ Health check available at / and /health
+telegrambot-bot7-1      | 07:33:49 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot7-1      | 07:33:49 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot7-1      | 07:33:49 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot7-1      | 07:33:49 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot7-1      | Full error: Error: No bot token configured
+telegrambot-bot7-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot7-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot7-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot7-1      | 07:33:49 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot7-1      | 07:33:49 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot9-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot9-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot9-1      | npm warn config
+telegrambot-bot9-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot9-1      | 
+telegrambot-bot9-1      | > workspace@1.0.0 start
+telegrambot-bot9-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot9-1      | 
+telegrambot-bot9-1      | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot9-1      | ✅ Initializing storage for Bot ID: default
+telegrambot-bot9-1      | 07:33:47 PM [express] 🔧 Setting up API routes...
+telegrambot-bot9-1      | 07:33:48 PM [express] ✅ API routes registered
+telegrambot-bot9-1      | 07:33:48 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot9-1      | 07:33:48 PM [express] ✅ Static file serving configured
+telegrambot-bot9-1      | 07:33:48 PM [express] 🚀 Server started on port 5000
+telegrambot-bot9-1      | 07:33:48 PM [express] ✅ Health check available at / and /health
+telegrambot-bot9-1      | 07:33:48 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot9-1      | 07:33:48 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot9-1      | 07:33:48 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot9-1      | 07:33:48 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot9-1      | Full error: Error: No bot token configured
+telegrambot-bot9-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot9-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot9-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot9-1      | 07:33:48 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot9-1      | 07:33:48 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot6-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot6-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot6-1      | npm warn config
+telegrambot-bot6-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot6-1      | 
+telegrambot-bot6-1      | > workspace@1.0.0 start
+telegrambot-bot6-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot6-1      | 
+telegrambot-bot6-1      | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot6-1      | ✅ Initializing storage for Bot ID: default
+telegrambot-bot6-1      | 07:33:45 PM [express] 🔧 Setting up API routes...
+telegrambot-bot6-1      | 07:33:47 PM [express] ✅ API routes registered
+telegrambot-bot6-1      | 07:33:47 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot6-1      | 07:33:47 PM [express] ✅ Static file serving configured
+telegrambot-bot6-1      | 07:33:47 PM [express] 🚀 Server started on port 5000
+telegrambot-bot6-1      | 07:33:47 PM [express] ✅ Health check available at / and /health
+telegrambot-bot6-1      | 07:33:47 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot6-1      | 07:33:47 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot6-1      | 07:33:48 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot6-1      | 07:33:48 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot6-1      | Full error: Error: No bot token configured
+telegrambot-bot6-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot6-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot6-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot6-1      | 07:33:48 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot6-1      | 07:33:48 PM [express] 🔄 Server continues running with admin dashboard only
+root@srv1051051:/var/www/telegrambot# 
