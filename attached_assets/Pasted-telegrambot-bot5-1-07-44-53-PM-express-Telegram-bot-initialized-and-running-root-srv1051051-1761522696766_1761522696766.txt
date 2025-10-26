@@ -1,0 +1,99 @@
+telegrambot-bot5-1  | 07:44:53 PM [express] 🚀 Telegram bot initialized and running
+root@srv1051051:/var/www/telegrambot# # Check if Bot 1 and 2 containers are running
+docker-compose ps | grep -E "bot1|bot2"
+
+# Check Bot 1 full logs
+docker-compose logs bot1 --tail=50
+
+# Check Bot 2 full logs
+docker-compose logs bot2 --tail=50
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot1-1       telegrambot-bot1     "docker-entrypoint.s…"   bot1       6 minutes ago   Up 6 minutes             0.0.0.0:5001->5000/tcp, :::5001->5000/tcp
+telegrambot-bot10-1      telegrambot-bot10    "docker-entrypoint.s…"   bot10      6 minutes ago   Up 6 minutes             0.0.0.0:5010->5000/tcp, :::5010->5000/tcp
+telegrambot-bot2-1       telegrambot-bot2     "docker-entrypoint.s…"   bot2       6 minutes ago   Up 6 minutes             0.0.0.0:5002->5000/tcp, :::5002->5000/tcp
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot1-1  |       _callback: [Function: RP$callback],
+telegrambot-bot1-1  |       uri: [Url],
+telegrambot-bot1-1  |       proxy: null,
+telegrambot-bot1-1  |       tunnel: true,
+telegrambot-bot1-1  |       setHost: true,
+telegrambot-bot1-1  |       originalCookieHeader: undefined,
+telegrambot-bot1-1  |       _disableCookies: true,
+telegrambot-bot1-1  |       _jar: undefined,
+telegrambot-bot1-1  |       port: 443,
+telegrambot-bot1-1  |       host: 'api.telegram.org',
+telegrambot-bot1-1  |       body: 'timeout=10&offset=0',
+telegrambot-bot1-1  |       path: '/bot8119874752:AAH-qEFJ1M4G96rjNnXHVPpv6Y9CW0sK4Uw/getUpdates',
+telegrambot-bot1-1  |       httpModule: [Object],
+telegrambot-bot1-1  |       agentClass: [Function: Agent],
+telegrambot-bot1-1  |       agentOptions: [Object],
+telegrambot-bot1-1  |       agent: [Agent],
+telegrambot-bot1-1  |       _started: true,
+telegrambot-bot1-1  |       href: 'https://api.telegram.org/bot8119874752:AAH-qEFJ1M4G96rjNnXHVPpv6Y9CW0sK4Uw/getUpdates',
+telegrambot-bot1-1  |       req: [ClientRequest],
+telegrambot-bot1-1  |       ntick: true,
+telegrambot-bot1-1  |       response: [Circular *1],
+telegrambot-bot1-1  |       originalHost: 'api.telegram.org',
+telegrambot-bot1-1  |       originalHostHeaderName: 'host',
+telegrambot-bot1-1  |       responseContent: [Circular *1],
+telegrambot-bot1-1  |       _destdata: true,
+telegrambot-bot1-1  |       _ended: true,
+telegrambot-bot1-1  |       _callbackCalled: true,
+telegrambot-bot1-1  |       [Symbol(shapeMode)]: false,
+telegrambot-bot1-1  |       [Symbol(kCapture)]: false
+telegrambot-bot1-1  |     },
+telegrambot-bot1-1  |     toJSON: [Function: responseToJSON],
+telegrambot-bot1-1  |     caseless: Caseless { dict: [Object] },
+telegrambot-bot1-1  |     body: { ok: false, error_code: 401, description: 'Unauthorized' },
+telegrambot-bot1-1  |     [Symbol(shapeMode)]: true,
+telegrambot-bot1-1  |     [Symbol(kCapture)]: false,
+telegrambot-bot1-1  |     [Symbol(kHeaders)]: {
+telegrambot-bot1-1  |       server: 'nginx/1.18.0',
+telegrambot-bot1-1  |       date: 'Sun, 26 Oct 2025 23:51:14 GMT',
+telegrambot-bot1-1  |       'content-type': 'application/json',
+telegrambot-bot1-1  |       'content-length': '58',
+telegrambot-bot1-1  |       connection: 'keep-alive',
+telegrambot-bot1-1  |       'strict-transport-security': 'max-age=31536000; includeSubDomains; preload',
+telegrambot-bot1-1  |       'access-control-allow-origin': '*',
+telegrambot-bot1-1  |       'access-control-expose-headers': 'Content-Length,Content-Type,Date,Server,Connection'
+telegrambot-bot1-1  |     },
+telegrambot-bot1-1  |     [Symbol(kHeadersCount)]: 16,
+telegrambot-bot1-1  |     [Symbol(kTrailers)]: null,
+telegrambot-bot1-1  |     [Symbol(kTrailersCount)]: 0
+telegrambot-bot1-1  |   }
+telegrambot-bot1-1  | }
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot2-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot2-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot2-1  | npm warn config
+telegrambot-bot2-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot2-1  | 
+telegrambot-bot2-1  | > workspace@1.0.0 start
+telegrambot-bot2-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot2-1  | 
+telegrambot-bot2-1  | ✅ Initializing storage for Bot ID: 8411974702
+telegrambot-bot2-1  | 07:44:38 PM [express] 🔧 Setting up API routes...
+telegrambot-bot2-1  | 07:44:40 PM [express] ✅ API routes registered
+telegrambot-bot2-1  | 07:44:40 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot2-1  | 07:44:40 PM [express] ✅ Static file serving configured
+telegrambot-bot2-1  | 07:44:40 PM [express] 🚀 Server started on port 5000
+telegrambot-bot2-1  | 07:44:40 PM [express] ✅ Health check available at / and /health
+telegrambot-bot2-1  | 07:44:40 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot2-1  | 07:44:40 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot2-1  | Cleared webhook
+telegrambot-bot2-1  | 07:44:50 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot2-1  | 07:44:50 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot2-1  | 07:44:51 PM [express] 🚀 Telegram bot initialized and running
+root@srv1051051:/var/www/telegrambot# 
