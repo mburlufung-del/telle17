@@ -1,0 +1,42 @@
+root@srv1051051:/var/www/telegrambot# # Wait a bit more for bots to fully initialize
+sleep 5
+
+# Check Bot 1 logs for errors
+docker-compose logs bot1 --tail=50 | grep -E "initialized|Unauthorized|401|error_code"
+
+# Also check Bots 2-5
+docker-compose logs bot2 --tail=20 | grep -E "initialized|Unauthorized"
+docker-compose logs bot3 --tail=20 | grep -E "initialized|Unauthorized"
+docker-compose logs bot4 --tail=20 | grep -E "initialized|Unauthorized"
+docker-compose logs bot5 --tail=20 | grep -E "initialized|Unauthorized"
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot1-1  |     body: { ok: false, error_code: 401, description: 'Unauthorized' },
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot2-1  | 07:44:51 PM [express] 🚀 Telegram bot initialized and running
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot3-1  | 07:44:51 PM [express] 🚀 Telegram bot initialized and running
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot4-1  | 07:44:51 PM [express] 🚀 Telegram bot initialized and running
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot5-1  | 07:44:53 PM [express] 🚀 Telegram bot initialized and running
+root@srv1051051:/var/www/telegrambot# 
