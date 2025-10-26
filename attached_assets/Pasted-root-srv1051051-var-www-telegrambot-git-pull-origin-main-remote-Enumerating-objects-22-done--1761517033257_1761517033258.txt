@@ -1,0 +1,428 @@
+root@srv1051051:/var/www/telegrambot# git pull origin main
+remote: Enumerating objects: 22, done.
+remote: Counting objects: 100% (22/22), done.
+remote: Compressing objects: 100% (3/3), done.
+remote: Total 16 (delta 13), reused 16 (delta 13), pack-reused 0 (from 0)
+Unpacking objects: 100% (16/16), 219.42 KiB | 4.88 MiB/s, done.
+From https://github.com/mburlufung-del/telegrambot
+ * branch            main       -> FETCH_HEAD
+   c6415dc..c437564  main       -> origin/main
+Updating c6415dc..c437564
+error: Your local changes to the following files would be overwritten by merge:
+    server/bot.ts
+    server/services/i18n-service.ts
+Please commit your changes or stash them before you merge.
+Aborting
+root@srv1051051:/var/www/telegrambot# # Stop all bots
+docker-compose down
+
+# Rebuild and start all bots
+docker-compose up -d --build
+[+] Running 12/12
+ ✔ Container telegrambot-bot2-1      Removed                                                                      2.0s 
+ ✔ Container telegrambot-bot1-1      Removed                                                                      1.4s 
+ ✔ Container telegrambot-bot8-1      Removed                                                                      1.9s 
+ ✔ Container telegrambot-bot3-1      Removed                                                                      1.5s 
+ ✔ Container telegrambot-bot5-1      Removed                                                                      1.8s 
+ ✔ Container telegrambot-bot9-1      Removed                                                                      1.8s 
+ ✔ Container telegrambot-bot7-1      Removed                                                                      1.8s 
+ ✔ Container telegrambot-bot10-1     Removed                                                                      1.7s 
+ ✔ Container telegrambot-bot4-1      Removed                                                                      1.9s 
+ ✔ Container telegrambot-bot6-1      Removed                                                                      1.9s 
+ ✔ Container telegrambot-postgres-1  Removed                                                                      0.2s 
+ ✔ Network telegrambot_default       Removed                                                                      0.1s 
+[+] Building 1.0s (47/83)                                                                               docker:default
+ => [bot3 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot10 internal] load build definition from Dockerfile                                                        0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot1 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot4 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot2 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot9 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot7 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot5 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot8 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot5 internal] load metadata for docker.io/library/node:20-alpine                                            0.7s
+ => [bot6 internal] load build definition from Dockerfile                                                         0.0s
+ => => transferring dockerfile: 390B                                                                              0.0s
+ => [bot4 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot9 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot2 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot10 internal] load .dockerignore                                                                           0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot6 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot3 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot8 internal] load .dockerignore                                                                            0.1s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot1 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot5 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot7 internal] load .dockerignore                                                                            0.0s
+ => => transferring context: 295B                                                                                 0.0s
+ => [bot4 1/6] FROM docker.io/library/node:20-alpine@sha256:6178e78b972f79c335df281f4b7674a2d85071aae2af020ffa39  0.0s
+ => [bot2 internal] load build context                                                                            0.0s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot10 internal] load build context                                                                           0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot9 internal] load build context                                                                            0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot7 internal] load build context                                                                            0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot1 internal] load build context                                                                            0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => CACHED [bot2 2/6] WORKDIR /app                                                                                0.0s
+ => CACHED [bot2 3/6] COPY package*.json ./                                                                       0.0s
+ => CACHED [bot2 4/6] RUN npm install                                                                             0.0s
+ => CACHED [bot2 5/6] COPY . .                                                                                    0.0s
+ => CACHED [bot6 6/6] RUN npm run build                                                                           0.0s
+ => [bot2] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:63455414af055d4dd175e40a3225dfd900e352d04d9781a362c2977c63eccf5e                      0.0s
+ => => naming to docker.io/library/telegrambot-bot2                                                               0.0s
+ => [bot5 internal] load build context                                                                            0.0s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot3 internal] load build context                                                                            0.0s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot1] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:c9cd4a765351fd624492ad84cd88fc8d71b811339457fdfd0e2c1fd94bc92b20                      0.0s
+ => => naming to docker.io/library/telegrambot-bot1                                                               0.0s
+ => [bot8 internal] load build context                                                                            0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot6 internal] load build context                                                                            0.1s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot7] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:9e2d6c1a10b682043b338c332c63551389915bef3085896d552597e6f10f403d                      0.0s
+ => => naming to docker.io/library/telegrambot-bot7                                                               0.0s
+ => [bot10] exporting to image                                                                                    0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:ecac3cc382104dee3940b7bb99f94b1b2cb9b7cd5d9c464e4fcda394d819767d                      0.0s
+ => => naming to docker.io/library/telegrambot-bot10                                                              0.0s
+ => [bot9] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:f1bcb17961e341d9bc3ded95c5b6c973751e9d45040974a2a908b232e3f4aee6                      0.0s
+ => => naming to docker.io/library/telegrambot-bot9                                                               0.0s
+ => [bot3] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:2d5dcb5e725ffe46f388e8cf50517b8898280e0455d17fb4a4316a681af67cac                      0.0s
+ => => naming to docker.io/library/telegrambot-bot3                                                               0.0s
+ => [bot5] exporting to image                                                                                     0.1s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:062db8aae3168cfccb927799eb33189518f7229e3804c18a9413129f2f39028f                      0.0s
+ => => naming to docker.io/library/telegrambot-bot5                                                               0.0s
+ => [bot4 internal] load build context                                                                            0.0s
+ => => transferring context: 41.23kB                                                                              0.0s
+ => [bot4] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:7eb6ee98c46bbc7f7d03c68d6c24292f131dd263c37e5ebdaf43b2ebe25f8fcf                      0.0s
+ => => naming to docker.io/library/telegrambot-bot4                                                               0.0s
+ => [bot6] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:776e406827895d146f610c44eb02aba1cdd4e903016befd0bcfdd2b6168de94e                      0.0s
+ => => naming to docker.io/library/telegrambot-bot6                                                               0.0s
+ => [bot8] exporting to image                                                                                     0.0s
+ => => exporting layers                                                                                           0.0s
+ => => writing image sha256:e0580377b03ec55ae01728a657bdc9bc41b952522af20c30a807b08cb4c5f5dc                      0.0s
+ => => naming to docker.io/library/telegrambot-bot8                                                               0.0s
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                                                      0.0s 
+ ✔ Container telegrambot-postgres-1  Healthy                                                                      0.0s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot8-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      0.1s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      0.1s 
+root@srv1051051:/var/www/telegrambot# # Check all bots are running
+docker-compose ps
+
+# View logs to ensure no errors
+docker-compose logs --tail=50
+NAME                     IMAGE                COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+telegrambot-bot1-1       telegrambot-bot1     "docker-entrypoint.s…"   bot1       About a minute ago   Up About a minute             0.0.0.0:5001->5000/tcp, :::5001->5000/tcp
+telegrambot-bot10-1      telegrambot-bot10    "docker-entrypoint.s…"   bot10      About a minute ago   Up About a minute             0.0.0.0:5010->5000/tcp, :::5010->5000/tcp
+telegrambot-bot2-1       telegrambot-bot2     "docker-entrypoint.s…"   bot2       About a minute ago   Up About a minute             0.0.0.0:5002->5000/tcp, :::5002->5000/tcp
+telegrambot-bot3-1       telegrambot-bot3     "docker-entrypoint.s…"   bot3       About a minute ago   Up About a minute             0.0.0.0:5003->5000/tcp, :::5003->5000/tcp
+telegrambot-bot4-1       telegrambot-bot4     "docker-entrypoint.s…"   bot4       About a minute ago   Up About a minute             0.0.0.0:5004->5000/tcp, :::5004->5000/tcp
+telegrambot-bot5-1       telegrambot-bot5     "docker-entrypoint.s…"   bot5       About a minute ago   Up About a minute             0.0.0.0:5005->5000/tcp, :::5005->5000/tcp
+telegrambot-bot6-1       telegrambot-bot6     "docker-entrypoint.s…"   bot6       About a minute ago   Up About a minute             0.0.0.0:5006->5000/tcp, :::5006->5000/tcp
+telegrambot-bot7-1       telegrambot-bot7     "docker-entrypoint.s…"   bot7       About a minute ago   Up About a minute             0.0.0.0:5007->5000/tcp, :::5007->5000/tcp
+telegrambot-bot8-1       telegrambot-bot8     "docker-entrypoint.s…"   bot8       About a minute ago   Up About a minute             0.0.0.0:5008->5000/tcp, :::5008->5000/tcp
+telegrambot-bot9-1       telegrambot-bot9     "docker-entrypoint.s…"   bot9       About a minute ago   Up About a minute             0.0.0.0:5009->5000/tcp, :::5009->5000/tcp
+telegrambot-postgres-1   postgres:16-alpine   "docker-entrypoint.s…"   postgres   About a minute ago   Up About a minute (healthy)   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp
+telegrambot-bot4-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot4-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot4-1  | npm warn config
+telegrambot-bot4-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot4-1  | 
+telegrambot-bot4-1  | > workspace@1.0.0 start
+telegrambot-bot4-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot4-1  | 
+telegrambot-bot4-1  | ✅ Initializing storage for Bot ID: 8467452442
+telegrambot-bot4-1  | 06:14:35 PM [express] 🔧 Setting up API routes...
+telegrambot-bot4-1  | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot4-1  | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot4-1  | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot4-1  | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot4-1  | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot4-1  | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot4-1  | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot4-1  | Cleared webhook
+telegrambot-bot4-1  | 06:14:46 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot4-1  | 06:14:46 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot4-1  | 06:14:46 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot6-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot6-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot6-1  | npm warn config
+telegrambot-bot6-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot6-1  | 
+telegrambot-bot6-1  | > workspace@1.0.0 start
+telegrambot-bot6-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot6-1  | 
+telegrambot-bot6-1  | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot6-1  | ✅ Initializing storage for Bot ID: default
+telegrambot-bot6-1  | 06:14:34 PM [express] 🔧 Setting up API routes...
+telegrambot-bot6-1  | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot6-1  | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot6-1  | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot6-1  | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot6-1  | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot6-1  | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot6-1  | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot6-1  | 06:14:36 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot6-1  | 06:14:36 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot6-1  | Full error: Error: No bot token configured
+telegrambot-bot7-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot7-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot7-1  | npm warn config
+telegrambot-bot7-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot7-1  | 
+telegrambot-bot7-1  | > workspace@1.0.0 start
+telegrambot-bot7-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot7-1  | 
+telegrambot-bot7-1  | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot7-1  | ✅ Initializing storage for Bot ID: default
+telegrambot-bot7-1  | 06:14:34 PM [express] 🔧 Setting up API routes...
+telegrambot-bot7-1  | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot7-1  | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot7-1  | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot7-1  | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot7-1  | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot7-1  | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot2-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot2-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot2-1  | npm warn config
+telegrambot-bot2-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot2-1  | 
+telegrambot-bot2-1  | > workspace@1.0.0 start
+telegrambot-bot2-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot2-1  | 
+telegrambot-bot2-1  | ✅ Initializing storage for Bot ID: 8061353646
+telegrambot-bot2-1  | 06:14:33 PM [express] 🔧 Setting up API routes...
+telegrambot-bot2-1  | 06:14:35 PM [express] ✅ API routes registered
+telegrambot-bot2-1  | 06:14:35 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot2-1  | 06:14:35 PM [express] ✅ Static file serving configured
+telegrambot-bot2-1  | 06:14:35 PM [express] 🚀 Server started on port 5000
+telegrambot-bot2-1  | 06:14:35 PM [express] ✅ Health check available at / and /health
+telegrambot-bot2-1  | 06:14:35 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot2-1  | 06:14:35 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot2-1  | Cleared webhook
+telegrambot-bot2-1  | 06:14:45 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot2-1  | 06:14:45 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot2-1  | 06:14:46 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot1-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot1-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot1-1  | npm warn config
+telegrambot-bot1-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot1-1  | 
+telegrambot-bot1-1  | > workspace@1.0.0 start
+telegrambot-bot1-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot1-1  | 
+telegrambot-bot1-1  | ✅ Initializing storage for Bot ID: 7849696870
+telegrambot-bot1-1  | 06:14:34 PM [express] 🔧 Setting up API routes...
+telegrambot-bot1-1  | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot1-1  | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot1-1  | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot1-1  | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot1-1  | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot1-1  | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot1-1  | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot1-1  | Cleared webhook
+telegrambot-bot1-1  | 06:14:43 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot1-1  | 06:14:43 PM [express] ✅ Bot initialization completed successfully
+telegrambot-bot6-1  |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot6-1  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot6-1  |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot6-1  | 06:14:36 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot6-1  | 06:14:36 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot9-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot9-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot9-1  | npm warn config
+telegrambot-bot9-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot9-1  | 
+telegrambot-bot9-1  | > workspace@1.0.0 start
+telegrambot-bot9-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot9-1  | 
+telegrambot-bot9-1  | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot9-1  | ✅ Initializing storage for Bot ID: default
+telegrambot-bot9-1  | 06:14:34 PM [express] 🔧 Setting up API routes...
+telegrambot-bot9-1  | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot9-1  | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot9-1  | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot9-1  | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot9-1  | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot3-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot3-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot3-1  | npm warn config
+telegrambot-bot3-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot3-1  | 
+telegrambot-bot3-1  | > workspace@1.0.0 start
+telegrambot-bot3-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot3-1  | 
+telegrambot-bot3-1  | ✅ Initializing storage for Bot ID: 8193697763
+telegrambot-bot3-1  | 06:14:33 PM [express] 🔧 Setting up API routes...
+telegrambot-bot3-1  | 06:14:35 PM [express] ✅ API routes registered
+telegrambot-bot3-1  | 06:14:35 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot3-1  | 06:14:35 PM [express] ✅ Static file serving configured
+telegrambot-bot3-1  | 06:14:35 PM [express] 🚀 Server started on port 5000
+telegrambot-bot3-1  | 06:14:35 PM [express] ✅ Health check available at / and /health
+telegrambot-bot3-1  | 06:14:35 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot3-1  | 06:14:35 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot3-1  | Cleared webhook
+telegrambot-bot3-1  | 06:14:45 PM [express] ❌ Bot initialization failed: Bot initialization timeout
+telegrambot-bot3-1  | 06:14:45 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot3-1  | 06:14:46 PM [express] 🚀 Telegram bot initialized and running
+telegrambot-bot5-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot5-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot5-1  | npm warn config
+telegrambot-bot5-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot5-1  | 
+telegrambot-bot5-1  | > workspace@1.0.0 start
+telegrambot-bot5-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot5-1  | 
+telegrambot-bot5-1  | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot5-1  | ✅ Initializing storage for Bot ID: default
+telegrambot-bot5-1  | 06:14:33 PM [express] 🔧 Setting up API routes...
+telegrambot-bot5-1  | 06:14:35 PM [express] ✅ API routes registered
+telegrambot-bot5-1  | 06:14:35 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot5-1  | 06:14:35 PM [express] ✅ Static file serving configured
+telegrambot-bot5-1  | 06:14:35 PM [express] 🚀 Server started on port 5000
+telegrambot-bot5-1  | 06:14:35 PM [express] ✅ Health check available at / and /health
+telegrambot-bot5-1  | 06:14:35 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot5-1  | 06:14:35 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot5-1  | 06:14:35 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot5-1  | 06:14:35 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot5-1  | Full error: Error: No bot token configured
+telegrambot-bot5-1  |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot5-1  |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot5-1  |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot5-1  | 06:14:35 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot5-1  | 06:14:35 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot10-1  | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot10-1  | npm warn config `--include=optional` to include them.
+telegrambot-bot10-1  | npm warn config
+telegrambot-bot10-1  | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot10-1  | 
+telegrambot-bot10-1  | > workspace@1.0.0 start
+telegrambot-bot10-1  | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot10-1     | 
+telegrambot-bot10-1     | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot10-1     | ✅ Initializing storage for Bot ID: default
+telegrambot-bot10-1     | 06:14:34 PM [express] 🔧 Setting up API routes...
+telegrambot-bot10-1     | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot10-1     | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot10-1     | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot10-1     | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot10-1     | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot10-1     | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot10-1     | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot10-1     | 06:14:36 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot10-1     | 06:14:36 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot10-1     | Full error: Error: No bot token configured
+telegrambot-bot10-1     |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot10-1     |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot10-1     |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot10-1     | 06:14:36 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot10-1     | 06:14:36 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot7-1   | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot7-1      | 06:14:36 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot7-1      | 06:14:36 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot7-1      | Full error: Error: No bot token configured
+telegrambot-bot7-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot7-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot7-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot7-1      | 06:14:36 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot7-1      | 06:14:36 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-postgres-1  | 
+telegrambot-postgres-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+telegrambot-postgres-1  | 
+telegrambot-postgres-1  | 2025-10-26 22:14:11.499 UTC [1] LOG:  starting PostgreSQL 16.10 on x86_64-pc-linux-musl, compiled by gcc (Alpine 14.2.0) 14.2.0, 64-bit
+telegrambot-postgres-1  | 2025-10-26 22:14:11.499 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+telegrambot-postgres-1  | 2025-10-26 22:14:11.499 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+telegrambot-postgres-1  | 2025-10-26 22:14:11.501 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+telegrambot-postgres-1  | 2025-10-26 22:14:11.505 UTC [28] LOG:  database system was shut down at 2025-10-26 22:14:09 UTC
+telegrambot-postgres-1  | 2025-10-26 22:14:11.511 UTC [1] LOG:  database system is ready to accept connections
+telegrambot-postgres-1  | 2025-10-26 22:14:21.471 UTC [38] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:14:31.774 UTC [45] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:14:41.836 UTC [62] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:14:51.895 UTC [70] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:15:01.945 UTC [77] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:15:12.005 UTC [85] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:15:22.046 UTC [92] FATAL:  database "teleshopuser" does not exist
+telegrambot-postgres-1  | 2025-10-26 22:15:32.086 UTC [100] FATAL:  database "teleshopuser" does not exist
+telegrambot-bot9-1      | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot9-1      | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot9-1      | 06:14:36 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot9-1      | 06:14:36 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot9-1      | Full error: Error: No bot token configured
+telegrambot-bot9-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot9-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot9-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot9-1      | 06:14:36 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot9-1      | 06:14:36 PM [express] 🔄 Server continues running with admin dashboard only
+telegrambot-bot8-1      | npm warn config optional Use `--omit=optional` to exclude optional dependencies, or
+telegrambot-bot8-1      | npm warn config `--include=optional` to include them.
+telegrambot-bot8-1      | npm warn config
+telegrambot-bot8-1      | npm warn config       Default value does install optional deps unless otherwise omitted.
+telegrambot-bot8-1      | 
+telegrambot-bot8-1      | > workspace@1.0.0 start
+telegrambot-bot8-1      | > NODE_ENV=production tsx server/index.ts
+telegrambot-bot8-1      | 
+telegrambot-bot8-1      | ⚠️  No TELEGRAM_BOT_TOKEN found, using default bot ID
+telegrambot-bot8-1      | ✅ Initializing storage for Bot ID: default
+telegrambot-bot8-1      | 06:14:35 PM [express] 🔧 Setting up API routes...
+telegrambot-bot8-1      | 06:14:36 PM [express] ✅ API routes registered
+telegrambot-bot8-1      | 06:14:36 PM [express] 🔧 Setting up static file serving...
+telegrambot-bot8-1      | 06:14:36 PM [express] ✅ Static file serving configured
+telegrambot-bot8-1      | 06:14:36 PM [express] 🚀 Server started on port 5000
+telegrambot-bot8-1      | 06:14:36 PM [express] ✅ Health check available at / and /health
+telegrambot-bot8-1      | 06:14:36 PM [express] 🖥️  Admin dashboard ready
+telegrambot-bot8-1      | 06:14:36 PM [express] 🔍 Bot initialization starting in background...
+telegrambot-bot8-1      | 06:14:36 PM [express] ⚠️  No bot token found, skipping bot initialization
+telegrambot-bot8-1      | 06:14:36 PM [express] ❌ Bot initialization step failed: No bot token configured
+telegrambot-bot8-1      | Full error: Error: No bot token configured
+telegrambot-bot8-1      |     at autoInitializeBot (/app/server/index.ts:183:13)
+telegrambot-bot8-1      |     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+telegrambot-bot8-1      |     at async initializeBotWithTimeout (/app/server/index.ts:142:5)
+telegrambot-bot8-1      | 06:14:36 PM [express] ❌ Bot initialization failed: No bot token configured
+telegrambot-bot8-1      | 06:14:36 PM [express] 🔄 Server continues running with admin dashboard only
+root@srv1051051:/var/www/telegrambot# 
