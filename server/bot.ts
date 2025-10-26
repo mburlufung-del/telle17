@@ -166,7 +166,8 @@ export class TeleShopBot {
         }
         
         // Now start polling after error handlers are attached
-        await this.bot.startPolling();
+        // Don't await - let it start in background
+        this.bot.startPolling();
         
         if (process.env.NODE_ENV === 'development') {
           console.log('Telegram bot initialized with polling for development');
