@@ -1,0 +1,31 @@
+
+# Check if Bot 5 now shows its actual Bot ID
+docker-compose logs bot5 --tail=30 | grep "Initializing storage"
+BOT1_TOKEN=8119874752:AAH-qEFJ1M4G96rjNnXHVPpv6Y9CW0sK4Uw
+BOT2_TOKEN=8411974702:AAGUrco5I7e0ypXhwBGbhOHoJFXiU-9iGHw
+BOT3_TOKEN=8193697763:AAE5e-D-29WyYWtYXqzgK0HMLO_2CY0jzA8
+BOT4_TOKEN=8467452442:AAESTxYaWdTGsacW6YSqTnITpQdj-e8-Nk4
+BOT5_TOKEN=8249809338:AAHar7wljLcmvMscoQYGtwhx_rl-vdPYxO0
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+[+] Restarting 11/11
+ ✔ Container telegrambot-bot8-1      Started                                                                      1.9s 
+ ✔ Container telegrambot-bot9-1      Started                                                                      2.3s 
+ ✔ Container telegrambot-bot5-1      Started                                                                      1.8s 
+ ✔ Container telegrambot-bot4-1      Started                                                                      2.5s 
+ ✔ Container telegrambot-bot7-1      Started                                                                      2.2s 
+ ✔ Container telegrambot-bot2-1      Started                                                                      1.6s 
+ ✔ Container telegrambot-bot1-1      Started                                                                      2.0s 
+ ✔ Container telegrambot-bot3-1      Started                                                                      2.6s 
+ ✔ Container telegrambot-postgres-1  Started                                                                      1.7s 
+ ✔ Container telegrambot-bot6-1      Started                                                                      2.8s 
+ ✔ Container telegrambot-bot10-1     Started                                                                      3.2s 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+telegrambot-bot5-1  | ✅ Initializing storage for Bot ID: default
