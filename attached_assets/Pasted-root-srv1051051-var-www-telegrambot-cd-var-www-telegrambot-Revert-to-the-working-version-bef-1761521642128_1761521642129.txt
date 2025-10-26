@@ -1,0 +1,174 @@
+root@srv1051051:/var/www/telegrambot# cd /var/www/telegrambot
+
+# Revert to the working version before today's changes
+git reset --hard 094293d
+
+# Rebuild and restart everything
+docker-compose down
+docker-compose up -d --build
+
+# Check that all bots are running
+docker-compose ps
+HEAD is now at 094293d Correct minimum order quantity for new products
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+[+] Running 12/12
+ ✔ Container telegrambot-bot3-1      Removed                                     0.9s 
+ ✔ Container telegrambot-bot10-1     Removed                                     0.7s 
+ ✔ Container telegrambot-bot5-1      Removed                                     0.8s 
+ ✔ Container telegrambot-bot4-1      Removed                                     0.9s 
+ ✔ Container telegrambot-bot9-1      Removed                                     0.8s 
+ ✔ Container telegrambot-bot6-1      Removed                                     0.6s 
+ ✔ Container telegrambot-bot8-1      Removed                                     0.7s 
+ ✔ Container telegrambot-bot1-1      Removed                                     0.5s 
+ ✔ Container telegrambot-bot7-1      Removed                                     0.5s 
+ ✔ Container telegrambot-bot2-1      Removed                                     0.6s 
+ ✔ Container telegrambot-postgres-1  Remov...                                    0.1s 
+ ✔ Network telegrambot_default       Removed                                     0.1s 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+[+] Building 17.9s (47/83)                                             docker:default
+ => [bot1 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot10 internal] load build definition from Dockerfile                       0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot2 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot8 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot2 internal] load metadata for docker.io/library/node:20-alpine           0.3s
+ => [bot4 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot3 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot6 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot9 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot7 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot5 internal] load build definition from Dockerfile                        0.0s
+ => => transferring dockerfile: 390B                                             0.0s
+ => [bot1 internal] load .dockerignore                                           0.1s
+ => => transferring context: 295B                                                0.0s
+ => [bot10 internal] load .dockerignore                                          0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot7 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot3 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot2 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot8 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot5 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot6 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot4 internal] load .dockerignore                                           0.0s
+ => => transferring context: 295B                                                0.0s
+ => [bot9 internal] load .dockerignore                                           0.1s
+ => => transferring context: 295B                                                0.0s
+ => [bot9 1/6] FROM docker.io/library/node:20-alpine@sha256:6178e78b972f79c335d  0.0s
+ => [bot6 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot8 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.0s
+ => [bot10 internal] load build context                                          0.2s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot3 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot7 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot5 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot4 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => [bot2 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.1s
+ => CACHED [bot8 2/6] WORKDIR /app                                               0.0s
+ => CACHED [bot8 3/6] COPY package*.json ./                                      0.0s
+ => CACHED [bot9 4/6] RUN npm install                                            0.0s
+ => [bot9 5/6] COPY . .                                                          0.1s
+ => [bot1 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.0s
+ => [bot9 internal] load build context                                           0.1s
+ => => transferring context: 226.72kB                                            0.0s
+ => [bot3 6/6] RUN npm run build                                                17.1s
+ => [bot2] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:3dc79825bdde1e826cddcbbc15880d88dcef743e6597732d122  0.0s
+ => => naming to docker.io/library/telegrambot-bot2                              0.0s
+ => [bot8] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:6f3511a620195a40c9fa7b64ca94a952c28b60ae8842a9060bb  0.0s
+ => => naming to docker.io/library/telegrambot-bot8                              0.0s
+ => [bot7] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:bd2c1b58d3e03430a1a3a15fe7e8eb08e4e7e7d4d4da826c838  0.0s
+ => => naming to docker.io/library/telegrambot-bot7                              0.0s
+ => [bot3] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:a8c4d494bcaf7f77fccf7058ea4cd8f2703f2277b6ba32d3942  0.0s
+ => => naming to docker.io/library/telegrambot-bot3                              0.0s
+ => [bot6] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:ac601cd23021aec08fb92b01cce4c3a10a06bf04b4951438c06  0.0s
+ => => naming to docker.io/library/telegrambot-bot6                              0.0s
+ => [bot4] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:15bef703a03a7a71de55e7475e588d1f682b6a6ee03a0f54dc0  0.0s
+ => => naming to docker.io/library/telegrambot-bot4                              0.0s
+ => [bot1] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:84507d9017e533d2bfe54f6aa8b26809acf4e140cbe45a4d3f4  0.0s
+ => => naming to docker.io/library/telegrambot-bot1                              0.0s
+ => [bot10] exporting to image                                                   0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:9ba99eac07c44ce19bd7aa5e0a9ffb087658c02ed13f2ae4d9b  0.0s
+ => => naming to docker.io/library/telegrambot-bot10                             0.0s
+ => [bot5] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:2ef79bbf1bc3cae9891475ab25f1a3ebeab69d907d6720c1ac9  0.0s
+ => => naming to docker.io/library/telegrambot-bot5                              0.0s
+ => [bot9] exporting to image                                                    0.1s
+ => => exporting layers                                                          0.1s
+ => => writing image sha256:f3e3ae85d3f118096f5e7451e8adc56c7aed5a55bc346d78280  0.0s
+ => => naming to docker.io/library/telegrambot-bot9                              0.0s
+[+] Running 12/12
+ ✔ Network telegrambot_default       Created                                     0.0s 
+ ✔ Container telegrambot-postgres-1  Healt...                                    0.0s 
+ ✔ Container telegrambot-bot3-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot8-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot1-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot7-1      Started                                     0.0s 
+ ✔ Container telegrambot-bot2-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot9-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot6-1      Started                                     0.0s 
+ ✔ Container telegrambot-bot5-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot4-1      Started                                     0.1s 
+ ✔ Container telegrambot-bot10-1     Started                                     0.1s 
+WARN[0000] The "BOT9_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT10_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT6_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT7_TOKEN" variable is not set. Defaulting to a blank string. 
+WARN[0000] The "BOT8_TOKEN" variable is not set. Defaulting to a blank string. 
+NAME                     IMAGE                COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+telegrambot-bot1-1       telegrambot-bot1     "docker-entrypoint.s…"   bot1       13 seconds ago   Up 2 seconds              0.0.0.0:5001->5000/tcp, :::5001->5000/tcp
+telegrambot-bot10-1      telegrambot-bot10    "docker-entrypoint.s…"   bot10      13 seconds ago   Up 2 seconds              0.0.0.0:5010->5000/tcp, :::5010->5000/tcp
+telegrambot-bot2-1       telegrambot-bot2     "docker-entrypoint.s…"   bot2       13 seconds ago   Up 2 seconds              0.0.0.0:5002->5000/tcp, :::5002->5000/tcp
+telegrambot-bot3-1       telegrambot-bot3     "docker-entrypoint.s…"   bot3       13 seconds ago   Up 2 seconds              0.0.0.0:5003->5000/tcp, :::5003->5000/tcp
+telegrambot-bot4-1       telegrambot-bot4     "docker-entrypoint.s…"   bot4       13 seconds ago   Up 2 seconds              0.0.0.0:5004->5000/tcp, :::5004->5000/tcp
+telegrambot-bot5-1       telegrambot-bot5     "docker-entrypoint.s…"   bot5       13 seconds ago   Up 2 seconds              0.0.0.0:5005->5000/tcp, :::5005->5000/tcp
+telegrambot-bot6-1       telegrambot-bot6     "docker-entrypoint.s…"   bot6       13 seconds ago   Up 2 seconds              0.0.0.0:5006->5000/tcp, :::5006->5000/tcp
+telegrambot-bot7-1       telegrambot-bot7     "docker-entrypoint.s…"   bot7       13 seconds ago   Up 2 seconds              0.0.0.0:5007->5000/tcp, :::5007->5000/tcp
+telegrambot-bot8-1       telegrambot-bot8     "docker-entrypoint.s…"   bot8       13 seconds ago   Up 2 seconds              0.0.0.0:5008->5000/tcp, :::5008->5000/tcp
+telegrambot-bot9-1       telegrambot-bot9     "docker-entrypoint.s…"   bot9       13 seconds ago   Up 2 seconds              0.0.0.0:5009->5000/tcp, :::5009->5000/tcp
+telegrambot-postgres-1   postgres:16-alpine   "docker-entrypoint.s…"   postgres   13 seconds ago   Up 12 seconds (healthy)   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp
+root@srv1051051:/var/www/telegrambot# 
