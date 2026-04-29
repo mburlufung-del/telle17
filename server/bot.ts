@@ -1,6 +1,29 @@
 import TelegramBot from 'node-telegram-bot-api';
+import https from 'https';
 import { storage } from './storage.js';
 import { i18n } from './services/i18n-service.js';
+
+// Raw getUpdates via Node's built-in fetch — bypasses node-telegram-bot-api's
+// broken `request` library transport which hangs indefinitely in this environment.
+let rawDebugCount = 0;
+async function rawGetUpdates(token: string, offset: number, timeoutSec: number): Promise<any[]> {
+  const url = `https://api.telegram.org/bot${token}/getUpdates?offset=${offset}&timeout=${timeoutSec}&limit=100`;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), (timeoutSec + 5) * 1000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    const text = await res.text();
+    if (rawDebugCount < 3) {
+      rawDebugCount++;
+      console.log(`[POLL DEBUG #${rawDebugCount}] tokenLen=${token.length} status=${res.status} bodyLen=${text.length} body[0..300]=${text.slice(0,300)}`);
+    }
+    const json: any = JSON.parse(text);
+    if (json.ok) return json.result || [];
+    throw new Error(`${json.error_code} ${json.description}`);
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 // Auto-vanish window: every bot message is removed after this many ms of inactivity
 const AUTO_VANISH_MS = 10 * 60 * 1000;
@@ -150,65 +173,83 @@ export class TeleShopBot {
           console.log(`Telegram bot initialized with webhook: ${webhookUrl}`);
         }
       } else {
-        // Create bot without auto-starting polling so we can attach error handlers first
-        this.bot = new TelegramBot(token, { 
-          polling: {
-            interval: 300,
-            autoStart: false,
-            params: {
-              timeout: 10
-            }
-          }
-        });
-        
-        // Handle polling errors gracefully (409 conflicts are common during restarts)
-        let conflictCount = 0;
-        let lastConflictLog = 0;
-        this.bot.on('polling_error', (error: any) => {
-          // 409 Conflict means another instance (e.g. the VPS deployment) is also polling
-          // this bot token. Telegram only allows ONE poller at a time, so updates get lost.
-          if (error.code === 'ETELEGRAM' && error.message.includes('409 Conflict')) {
-            conflictCount++;
-            const now = Date.now();
-            // Log at most once every 30s so the issue is visible without flooding logs
-            if (now - lastConflictLog > 30000) {
-              console.warn(
-                `[BOT] ⚠️  ${conflictCount} x 409 Conflict from Telegram — another instance ` +
-                `is polling this bot token (likely the VPS deployment). Stop one of them ` +
-                `or messages will be lost.`
-              );
-              lastConflictLog = now;
-              conflictCount = 0;
-            }
-            return;
-          }
-          // Log other errors
-          console.error('Bot polling error:', error);
-        });
-        
-        // Delete any existing webhook to prevent conflicts
+        // Create the bot WITHOUT the library's built-in polling. We'll run our own
+        // simple polling loop below — the library's TelegramBotPolling abstraction
+        // has been silently failing to fire requests in this environment.
+        this.bot = new TelegramBot(token, { polling: false });
+
+        // Clear any leftover webhook via raw fetch (the bot library's _request hangs)
         try {
-          await this.bot.deleteWebHook();
-          console.log('Cleared webhook');
-        } catch (error) {
-          console.log('No webhook to clear or already cleared');
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 5000);
+          const r = await fetch(`https://api.telegram.org/bot${token}/deleteWebhook`, { signal: ctrl.signal });
+          clearTimeout(tm);
+          await r.json();
+          console.log('Cleared webhook (raw fetch)');
+        } catch (error: any) {
+          console.log('Could not clear webhook:', error?.message);
         }
-        
-        // Register message handlers BEFORE polling starts so no update is dropped.
-        // (For the webhook branch above, setupMessageHandlers is still called below.)
+
+        // Register message handlers
         this.setupMessageHandlers();
 
-        // Start polling in the background. startPolling() resolves only after the first
-        // long-poll cycle, which can take ~10s — too long to block the server's init
-        // timeout. We log the live status separately so we can still see if it actually
-        // started.
-        this.bot.startPolling().catch(err => {
-          console.error('[BOT] startPolling() failed:', err);
+        // Raw catch-all loggers so we can see updates flow even if a downstream handler crashes
+        this.bot.on('message', (msg: any) => {
+          console.log(`[RAW message] chat=${msg.chat?.id} text=${JSON.stringify(msg.text || '').slice(0,80)}`);
         });
-        setTimeout(() => {
-          const isPolling = this.bot?.isPolling?.() ?? 'unknown';
-          console.log(`[BOT] Telegram bot polling status after 2s: isPolling=${isPolling}`);
-        }, 2000);
+        this.bot.on('callback_query', (q: any) => {
+          console.log(`[RAW callback] chat=${q.message?.chat?.id} data=${q.data}`);
+        });
+
+        // ── Custom polling loop using raw HTTPS ─────────────────────────────
+        // The bundled `request` HTTP client in node-telegram-bot-api hangs
+        // indefinitely in this environment, so we long-poll Telegram with raw
+        // Node https and feed updates into bot.processUpdate() (which uses
+        // local EventEmitter only — no network).
+        let offset = 0;
+        let conflictCount = 0;
+        let lastConflictLog = 0;
+        const pollLoop = async () => {
+          let tick = 0;
+          while (true) {
+            tick++;
+            console.log(`[POLL] tick=${tick} requesting offset=${offset}...`);
+            try {
+              const updates = await rawGetUpdates(token, offset, 2);
+              console.log(`[POLL] tick=${tick} returned ${updates?.length ?? 0} updates`);
+              if (updates && updates.length) {
+                for (const update of updates) {
+                  offset = update.update_id + 1;
+                  try {
+                    this.bot!.processUpdate(update);
+                  } catch (procErr) {
+                    console.error('[POLL] processUpdate error:', procErr);
+                  }
+                }
+              }
+            } catch (err: any) {
+              const msg = err?.message || String(err);
+              if (msg.includes('409')) {
+                conflictCount++;
+                const now = Date.now();
+                if (now - lastConflictLog > 30000) {
+                  console.warn(
+                    `[POLL] ⚠️  ${conflictCount} x 409 Conflict — another instance ` +
+                    `is polling this bot token. Stop one of them or messages will be lost.`
+                  );
+                  lastConflictLog = now;
+                  conflictCount = 0;
+                }
+                await new Promise(r => setTimeout(r, 2000));
+              } else {
+                console.error('[POLL] getUpdates error:', msg);
+                await new Promise(r => setTimeout(r, 1000));
+              }
+            }
+          }
+        };
+        pollLoop();
+        console.log('[BOT] Custom polling loop started (raw HTTPS)');
 
         return true;
       }
