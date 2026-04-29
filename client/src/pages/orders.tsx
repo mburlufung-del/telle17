@@ -14,7 +14,7 @@ interface Order {
 }
 
 export default function Orders() {
-  const { data: orders = [], isLoading } = useQuery<Order[]>({
+  const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
     refetchInterval: false, // Only refetch when manually invalidated
   })
@@ -37,10 +37,6 @@ export default function Orders() {
     } catch {
       return []
     }
-  }
-
-  if (isLoading) {
-    return <div className="p-6">Loading orders...</div>
   }
 
   return (

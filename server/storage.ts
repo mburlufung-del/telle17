@@ -1487,20 +1487,48 @@ function extractBotId(token: string | undefined): string {
 const botId = extractBotId(process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN);
 console.log(`✅ Initializing storage for Bot ID: ${botId}`);
 
+// Methods that return arrays — return [] on failure so .map()/.forEach() don't crash
+const ARRAY_RETURNING_METHODS = new Set([
+  'getCategories','getParentCategories','getSubCategories','getProducts','getProductsByCategory',
+  'getOrders','getUserOrders','getCartItems','getWishlists','getBroadcasts','getCurrencies',
+  'getLanguages','getActiveLanguages','getExchangeRates','getOperators','getSupportMessages',
+  'getAiChatSuggestions','getPricingTiers','getPaymentMethods','getDeliveryMethods',
+  'getProductRatings','getTrackedUsers','getAllSettings','getBotSettings',
+  'getProductTranslations','getCategoryTranslations','getOrdersByStatus','getInquiries',
+  'searchProducts','getAllUsers','getActivePaymentMethods','getActiveDeliveryMethods',
+  'getActiveCurrencies','getRecentBroadcasts','getUnreadInquiries',
+]);
+
 // Wrap storage so any DB error returns a safe default instead of crashing the process
+// Circuit breaker: after first failure, skip DB calls for DB_SKIP_MS to respond instantly
+const DB_SKIP_MS = 15_000; // Re-attempt DB connection every 15 seconds
+let dbUnavailableUntil = 0;
+
 function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
+  const warnedMethods = new Set<string>();
   return new Proxy(instance, {
     get(target, prop, receiver) {
       const value = Reflect.get(target, prop, receiver);
       if (typeof value !== 'function') return value;
       return async (...args: unknown[]) => {
+        const methodName = String(prop);
+        // Circuit breaker: skip DB call entirely if recently unavailable
+        if (Date.now() < dbUnavailableUntil) {
+          return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
+        }
         try {
           return await (value as Function).apply(target, args);
         } catch (err: any) {
           const msg = err?.message || String(err);
-          // Only log once per error type to avoid spam
-          console.warn(`[DB SAFE] ${String(prop)} failed: ${msg.substring(0, 100)}`);
-          return undefined;
+          // Only log each method name once to avoid log spam
+          if (!warnedMethods.has(methodName)) {
+            warnedMethods.add(methodName);
+            console.warn(`[DB SAFE] ${methodName} failed (DB unavailable): ${msg.substring(0, 80)}`);
+          }
+          // Mark DB as unavailable for next DB_SKIP_MS milliseconds
+          dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+          // Return empty array for collection methods, undefined for everything else
+          return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
         }
       };
     }
