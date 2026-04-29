@@ -23,58 +23,6 @@ externalPort = 3000
 localPort = 24678
 externalPort = 3001
 
-[[ports]]
-localPort = 32881
-externalPort = 6000
-
-[[ports]]
-localPort = 33583
-externalPort = 4200
-
-[[ports]]
-localPort = 34365
-externalPort = 8080
-
-[[ports]]
-localPort = 34447
-externalPort = 5000
-
-[[ports]]
-localPort = 35191
-externalPort = 8008
-
-[[ports]]
-localPort = 39091
-externalPort = 3002
-
-[[ports]]
-localPort = 39719
-externalPort = 5173
-
-[[ports]]
-localPort = 41687
-externalPort = 6800
-
-[[ports]]
-localPort = 41923
-externalPort = 9000
-
-[[ports]]
-localPort = 42883
-externalPort = 8000
-
-[[ports]]
-localPort = 42903
-externalPort = 8099
-
-[[ports]]
-localPort = 44987
-externalPort = 8081
-
-[[ports]]
-localPort = 45487
-externalPort = 3003
-
 [env]
 PORT = "5000"
 
