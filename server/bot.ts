@@ -530,24 +530,26 @@ export class TeleShopBot {
       const firstName = msg.from?.first_name || '';
       const displayName = telegramUsername || firstName || 'there';
       
-      // Track user for broadcast functionality
-      await storage.trackUser(chatId.toString(), {
-        username: msg.from?.username,
-        first_name: msg.from?.first_name,
-        last_name: msg.from?.last_name
-      });
+      // Track user for broadcast functionality (non-critical, DB may be unavailable)
+      try {
+        await storage.trackUser(chatId.toString(), {
+          username: msg.from?.username,
+          first_name: msg.from?.first_name,
+          last_name: msg.from?.last_name
+        });
+      } catch (_) {}
       
       // Track user's /start message for auto-vanish
       const userMsgIds = this.userMessages.get(chatId) || [];
       userMsgIds.push(msg.message_id);
       this.userMessages.set(chatId, userMsgIds);
       
-      await storage.incrementMessageCount();
+      try { await storage.incrementMessageCount(); } catch (_) {}
       
       // Update user statistics for dashboard integration
       try {
         const existingOrders = await storage.getUserOrders(userId);
-        if (existingOrders.length === 0) {
+        if ((existingOrders || []).length === 0) {
           console.log(`[NEW USER] Welcome ${displayName} (ID: ${userId}) - updating dashboard stats`);
         }
       } catch (error) {
@@ -555,7 +557,7 @@ export class TeleShopBot {
       }
       
       // Get admin-configured welcome message
-      const welcomeMessageSetting = await storage.getBotSetting('welcome_message');
+      const welcomeMessageSetting = await storage.getBotSetting('welcome_message').catch(() => null);
       const defaultWelcome = `🎉 Welcome ${displayName} to our Shop! 
 
 🛍️ <b>Your one-stop destination for amazing products</b>
@@ -590,13 +592,15 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
     this.bot.on('message', async (msg) => {
       console.log(`[MESSAGE] Received message from chat ${msg.chat.id}: "${msg.text}"`);
       
-      // Track user for broadcast functionality on any message
+      // Track user for broadcast functionality on any message (non-critical)
       const chatId = msg.chat.id;
-      await storage.trackUser(chatId.toString(), {
-        username: msg.from?.username,
-        first_name: msg.from?.first_name,
-        last_name: msg.from?.last_name
-      });
+      try {
+        await storage.trackUser(chatId.toString(), {
+          username: msg.from?.username,
+          first_name: msg.from?.first_name,
+          last_name: msg.from?.last_name
+        });
+      } catch (_) {}
       
       if (msg.text?.startsWith('/')) {
         console.log(`[MESSAGE] Skipping command: ${msg.text}`);

@@ -3,6 +3,14 @@ import path from 'path';
 import { teleShopBot } from './bot';
 import { storage } from './storage';
 
+// Prevent the process from crashing on unhandled promise rejections (e.g. DB errors from bot handlers)
+process.on('unhandledRejection', (reason: any) => {
+  console.error('[UNHANDLED REJECTION] Caught to prevent crash:', reason?.message || reason);
+});
+process.on('uncaughtException', (err: Error) => {
+  console.error('[UNCAUGHT EXCEPTION] Caught to prevent crash:', err.message);
+});
+
 const app = express();
 const port = process.env.PORT || 5000;
 

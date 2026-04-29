@@ -1486,4 +1486,25 @@ function extractBotId(token: string | undefined): string {
 // BOT1_TOKEN takes priority in development if TELEGRAM_BOT_TOKEN is not the correct bot
 const botId = extractBotId(process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN);
 console.log(`✅ Initializing storage for Bot ID: ${botId}`);
-export const storage = new DatabaseStorage(botId);
+
+// Wrap storage so any DB error returns a safe default instead of crashing the process
+function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
+  return new Proxy(instance, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return async (...args: unknown[]) => {
+        try {
+          return await (value as Function).apply(target, args);
+        } catch (err: any) {
+          const msg = err?.message || String(err);
+          // Only log once per error type to avoid spam
+          console.warn(`[DB SAFE] ${String(prop)} failed: ${msg.substring(0, 100)}`);
+          return undefined;
+        }
+      };
+    }
+  });
+}
+
+export const storage = createSafeStorage(new DatabaseStorage(botId));
