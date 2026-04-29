@@ -50,7 +50,7 @@ if [ -d "telegrambot" ]; then
     rm -rf telegrambot
 fi
 
-git clone https://github.com/mburlufung-del/telegrambot.git
+git clone https://github.com/TERRA237/telegrambotfinally.git telegrambot
 cd telegrambot
 
 # Create .env.docker from example
