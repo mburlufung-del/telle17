@@ -194,15 +194,26 @@ export class TeleShopBot {
           console.log('No webhook to clear or already cleared');
         }
         
-        // Now start polling after error handlers are attached
-        // Don't await - let it start in background
-        this.bot.startPolling();
-        
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Telegram bot initialized with polling for development');
-        }
+        // Register message handlers BEFORE polling starts so no update is dropped.
+        // (For the webhook branch above, setupMessageHandlers is still called below.)
+        this.setupMessageHandlers();
+
+        // Start polling in the background. startPolling() resolves only after the first
+        // long-poll cycle, which can take ~10s — too long to block the server's init
+        // timeout. We log the live status separately so we can still see if it actually
+        // started.
+        this.bot.startPolling().catch(err => {
+          console.error('[BOT] startPolling() failed:', err);
+        });
+        setTimeout(() => {
+          const isPolling = this.bot?.isPolling?.() ?? 'unknown';
+          console.log(`[BOT] Telegram bot polling status after 2s: isPolling=${isPolling}`);
+        }, 2000);
+
+        return true;
       }
 
+      // Webhook branch: register handlers after webhook is set
       this.setupMessageHandlers();
       return true;
     } catch (error) {
