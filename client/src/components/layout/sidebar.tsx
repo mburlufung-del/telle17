@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Bot, Package, MessageSquare, Settings, BarChart3, Activity, Folder, ShoppingCart, TrendingUp, Send, CreditCard, Truck, Headphones, Globe, DollarSign, X, MessageCircle } from "lucide-react";
+import { Bot, Package, MessageSquare, Settings, BarChart3, Activity, Folder, ShoppingCart, TrendingUp, Send, CreditCard, Truck, Headphones, Globe, DollarSign, X, MessageCircle, Users } from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const navigation = [
@@ -8,6 +8,7 @@ const navigation = [
   { name: "Products", href: "/products", icon: Package },
   { name: "Categories", href: "/categories", icon: Folder },
   { name: "Orders", href: "/orders", icon: ShoppingCart },
+  { name: "Users", href: "/users", icon: Users },
   { name: "Inquiries", href: "/inquiries", icon: MessageSquare },
   { name: "Payment Methods", href: "/payment-methods", icon: CreditCard },
   { name: "Delivery Methods", href: "/delivery-methods", icon: Truck },

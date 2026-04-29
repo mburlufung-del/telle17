@@ -16,6 +16,7 @@ import Languages from './pages/languages'
 import Currencies from './pages/currencies'
 import OperatorSupport from './pages/operator-support'
 import LiveChat from './pages/live-chat'
+import Users from './pages/users'
 import NotFound from './pages/not-found'
 
 function App() {
@@ -45,6 +46,7 @@ function App() {
             <Route path="/bot-settings" component={BotSettings} />
             <Route path="/operator-support" component={OperatorSupport} />
             <Route path="/live-chat" component={LiveChat} />
+            <Route path="/users" component={Users} />
             <Route component={NotFound} />
           </Switch>
         </main>

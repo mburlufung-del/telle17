@@ -942,6 +942,20 @@ function registerAllRoutes(app: Express): void {
     }
   });
 
+  // List all tracked users across every bot (for the admin Users page)
+  app.get('/api/users/all', async (_req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { trackedUsers } = await import('@shared/schema');
+      const { desc } = await import('drizzle-orm');
+      const rows = await db.select().from(trackedUsers).orderBy(desc(trackedUsers.lastSeen));
+      res.json(rows);
+    } catch (error) {
+      console.error('[USERS] Failed to list users:', error);
+      res.status(500).json({ message: 'Error listing users' });
+    }
+  });
+
   // Broadcast endpoints
   app.post('/api/broadcast', upload.single('image'), async (req, res) => {
     try {
