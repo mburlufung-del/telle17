@@ -109,12 +109,24 @@ export class TeleShopBot {
     }
 
     try {
-      // Get token from storage if not provided
+      // Get token from storage if not provided, then fall back to env vars
       if (!token) {
-        const botSettings = await storage.getBotSettings();
-        const tokenSetting = botSettings.find(s => s.key === 'bot_token');
-        token = tokenSetting?.value;
-        
+        try {
+          const botSettings = await storage.getBotSettings();
+          const tokenSetting = botSettings.find(s => s.key === 'bot_token');
+          token = tokenSetting?.value;
+        } catch (settingsError) {
+          console.warn('[BOT INIT] Could not load bot_token from storage, will try env vars:', settingsError instanceof Error ? settingsError.message : settingsError);
+        }
+
+        // Fall back to environment variables (BOT1_TOKEN takes priority for single-bot dev mode)
+        if (!token) {
+          token = process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+          if (token && process.env.NODE_ENV === 'development') {
+            console.log('[BOT INIT] Using token from environment variable');
+          }
+        }
+
         if (!token) {
           throw new Error('Bot token not configured. Please set TELEGRAM_BOT_TOKEN environment variable or configure via admin panel.');
         }
