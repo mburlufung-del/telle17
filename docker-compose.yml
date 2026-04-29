@@ -167,5 +167,110 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  bot11:
+    build: .
+    ports:
+      - "5011:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT11_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5011}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot12:
+    build: .
+    ports:
+      - "5012:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT12_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5012}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot13:
+    build: .
+    ports:
+      - "5013:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT13_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5013}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot14:
+    build: .
+    ports:
+      - "5014:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT14_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5014}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot15:
+    build: .
+    ports:
+      - "5015:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT15_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5015}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot16:
+    build: .
+    ports:
+      - "5016:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT16_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5016}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bot17:
+    build: .
+    ports:
+      - "5017:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      TELEGRAM_BOT_TOKEN: ${BOT17_TOKEN}
+      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5017}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres_data:
