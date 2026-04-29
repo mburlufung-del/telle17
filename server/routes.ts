@@ -167,41 +167,6 @@ function registerAllRoutes(app: Express): void {
     res.json({ message: 'Broadcast routes are working', timestamp: new Date().toISOString() });
   });
 
-  // Debug: try fetching from telegram from inside the running server
-  app.get('/api/_debug/fetch-telegram', async (req, res) => {
-    const t = process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
-    const start = Date.now();
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 8000);
-      const r = await fetch(`https://api.telegram.org/bot${t}/getMe`, { signal: ctrl.signal });
-      clearTimeout(timer);
-      const j: any = await r.json();
-      res.json({ ok: true, elapsed_ms: Date.now() - start, result: j });
-    } catch (e: any) {
-      res.json({ ok: false, elapsed_ms: Date.now() - start, error: String(e) });
-    }
-  });
-
-  // Debug: try getUpdates with offset=0 timeout=5 from inside the running server
-  app.get('/api/_debug/get-updates', async (req, res) => {
-    const t = process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
-    const start = Date.now();
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 30000);
-      const r = await fetch(
-        `https://api.telegram.org/bot${t}/getUpdates?offset=0&timeout=5&limit=100`,
-        { signal: ctrl.signal }
-      );
-      clearTimeout(timer);
-      const j: any = await r.json();
-      res.json({ ok: true, elapsed_ms: Date.now() - start, count: j.result?.length, body: j });
-    } catch (e: any) {
-      res.json({ ok: false, elapsed_ms: Date.now() - start, error: String(e) });
-    }
-  });
-
   // Products routes
   app.get("/api/products", async (req, res) => {
     try {

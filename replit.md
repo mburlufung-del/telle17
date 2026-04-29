@@ -77,6 +77,14 @@ Shared global data (not partitioned):
 - **Bot Status Monitoring**: Live bot status tracking with automatic reconnection capabilities
 - **Activity Logging**: Comprehensive request/response logging for debugging and monitoring
 
+## Recent Changes (April 2026)
+
+### Polling reliability fix (April 29, 2026)
+- **Symptom**: Bot in Replit dev never received `/start` even though Telegram showed updates pending.
+- **Root cause #1**: `node-telegram-bot-api`'s bundled `request` HTTP client hangs indefinitely on `getUpdates` in this environment. Replaced with a custom long-polling loop in `server/bot.ts` that uses native `fetch` and feeds updates into `bot.processUpdate()`.
+- **Root cause #2 (the real killer)**: `autoInitializeBot` in `server/index.ts` prioritized a stale `bot_token` value persisted in the `bot_settings` table over `BOT1_TOKEN`/`TELEGRAM_BOT_TOKEN` env vars. The polling loop was happily polling a different (idle) bot and always getting empty responses. Fixed: env token now wins; if it differs from the DB value the DB is auto-updated on startup.
+- **Files**: `server/bot.ts` (rawGetUpdates + custom polling loop), `server/index.ts` (token priority).
+
 ## Recent Changes (October 2025)
 
 ### Multi-Bot Deployment System

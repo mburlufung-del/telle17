@@ -3,24 +3,52 @@ import https from 'https';
 import { storage } from './storage.js';
 import { i18n } from './services/i18n-service.js';
 
-// Raw getUpdates via Node's built-in fetch — identical to the working
-// /api/_debug/get-updates route handler. node-telegram-bot-api's `request`
-// transport hangs in this env so we run our own polling loop.
-let rawDebugCount = 0;
-async function rawGetUpdates(token: string, offset: number, timeoutSec: number): Promise<any[]> {
+// Long-poll getUpdates via Node's built-in fetch.
+// node-telegram-bot-api's bundled `request` transport hangs indefinitely in
+// this environment, so we run our own polling loop and feed updates into
+// bot.processUpdate() (which is local-only — no network).
+//
+// `parentSignal` is observed alongside the per-call timeout so the running
+// loop can be cancelled cleanly on shutdown/restart.
+async function rawGetUpdates(
+  token: string,
+  offset: number,
+  timeoutSec: number,
+  parentSignal?: AbortSignal,
+): Promise<any[]> {
   const url = `https://api.telegram.org/bot${token}/getUpdates?offset=${offset}&timeout=${timeoutSec}&limit=100`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), (timeoutSec + 10) * 1000);
+  const timer = setTimeout(() => ctrl.abort(new Error('timeout')), (timeoutSec + 10) * 1000);
+  const onParentAbort = () => ctrl.abort(new Error('cancelled'));
+  if (parentSignal) {
+    if (parentSignal.aborted) ctrl.abort(new Error('cancelled'));
+    else parentSignal.addEventListener('abort', onParentAbort, { once: true });
+  }
   try {
     const r = await fetch(url, { signal: ctrl.signal });
     const text = await r.text();
-    if (rawDebugCount < 5) {
-      rawDebugCount++;
-      console.log(`[POLL DEBUG #${rawDebugCount}] offset=${offset} status=${r.status} bodyLen=${text.length} body[0..400]=${text.slice(0,400)}`);
-    }
     const json: any = JSON.parse(text);
     if (json.ok) return json.result || [];
-    throw new Error(`${json.error_code} ${json.description}`);
+    const err: any = new Error(`${json.error_code} ${json.description}`);
+    err.errorCode = json.error_code;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+  }
+}
+
+// One-shot getMe used at startup to fail fast on invalid tokens before we
+// start a polling loop that would otherwise spin forever.
+async function rawGetMe(token: string): Promise<{ ok: boolean; description?: string; errorCode?: number; result?: any }> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/getMe`, { signal: ctrl.signal });
+    const j: any = await r.json();
+    return { ok: !!j.ok, description: j.description, errorCode: j.error_code, result: j.result };
+  } catch (e: any) {
+    return { ok: false, description: e?.message || String(e) };
   } finally {
     clearTimeout(timer);
   }
@@ -33,6 +61,8 @@ export class TeleShopBot {
   private bot: TelegramBot | null = null;
   private userMessages: Map<number, number[]> = new Map();
   private autoVanishTimers: Map<number, NodeJS.Timeout> = new Map();
+  private pollAbort: AbortController | null = null;
+  private pollTask: Promise<void> | null = null;
 
   // Get the correct base URL for image construction
   private getBaseUrl(): string {
@@ -191,38 +221,40 @@ export class TeleShopBot {
           console.log('Could not clear webhook:', error?.message);
         }
 
+        // Validate the token up front so a bad/revoked token fails init
+        // instead of looping forever silently.
+        const me = await rawGetMe(token);
+        if (!me.ok) {
+          this.bot = null;
+          throw new Error(
+            `Telegram getMe failed (${me.errorCode || 'network'}): ${me.description || 'unknown error'}`,
+          );
+        }
+
         // Register message handlers
         this.setupMessageHandlers();
 
-        // Raw catch-all loggers so we can see updates flow even if a downstream handler crashes
-        this.bot.on('message', (msg: any) => {
-          console.log(`[RAW message] chat=${msg.chat?.id} text=${JSON.stringify(msg.text || '').slice(0,80)}`);
-        });
-        this.bot.on('callback_query', (q: any) => {
-          console.log(`[RAW callback] chat=${q.message?.chat?.id} data=${q.data}`);
-        });
+        // ── Custom long-polling loop ────────────────────────────────────────
+        // Capture the bot instance and abort signal locally so a stale loop
+        // from a previous initialize() can never feed updates into a freshly
+        // assigned this.bot after a token rotation / restart.
+        const abort = new AbortController();
+        this.pollAbort = abort;
+        const botInstance = this.bot;
+        const loopToken = token;
 
-        // ── Custom polling loop using raw HTTPS ─────────────────────────────
-        // The bundled `request` HTTP client in node-telegram-bot-api hangs
-        // indefinitely in this environment, so we long-poll Telegram with raw
-        // Node https and feed updates into bot.processUpdate() (which uses
-        // local EventEmitter only — no network).
-        let offset = 0;
-        let conflictCount = 0;
-        let lastConflictLog = 0;
         const pollLoop = async () => {
-          let tick = 0;
-          while (true) {
-            tick++;
-            console.log(`[POLL] tick=${tick} requesting offset=${offset}...`);
+          let offset = 0;
+          let conflictCount = 0;
+          let lastConflictLog = 0;
+          while (!abort.signal.aborted) {
             try {
-              const updates = await rawGetUpdates(token, offset, 25);
-              console.log(`[POLL] tick=${tick} returned ${updates?.length ?? 0} updates`);
+              const updates = await rawGetUpdates(loopToken, offset, 25, abort.signal);
               if (updates && updates.length) {
                 for (const update of updates) {
                   offset = update.update_id + 1;
                   try {
-                    this.bot!.processUpdate(update);
+                    botInstance.processUpdate(update);
                   } catch (procErr) {
                     console.error('[POLL] processUpdate error:', procErr);
                   }
@@ -231,28 +263,37 @@ export class TeleShopBot {
               // Small breather between long-polls to avoid any rate-limiting
               await new Promise(r => setTimeout(r, 500));
             } catch (err: any) {
+              if (abort.signal.aborted) break;
               const msg = err?.message || String(err);
-              if (msg.includes('409')) {
+              const code = err?.errorCode;
+              if (code === 401) {
+                console.error('[POLL] 🛑 401 Unauthorized — token is invalid or revoked. Stopping polling loop.');
+                break;
+              }
+              if (msg.includes('409') || code === 409) {
                 conflictCount++;
                 const now = Date.now();
                 if (now - lastConflictLog > 30000) {
                   console.warn(
                     `[POLL] ⚠️  ${conflictCount} x 409 Conflict — another instance ` +
-                    `is polling this bot token. Stop one of them or messages will be lost.`
+                    `is polling this bot token. Stop one of them or messages will be lost.`,
                   );
                   lastConflictLog = now;
                   conflictCount = 0;
                 }
                 await new Promise(r => setTimeout(r, 2000));
+              } else if (msg === 'cancelled' || msg.includes('aborted')) {
+                break;
               } else {
                 console.error('[POLL] getUpdates error:', msg);
                 await new Promise(r => setTimeout(r, 1000));
               }
             }
           }
+          console.log('[BOT] Polling loop stopped');
         };
-        pollLoop();
-        console.log('[BOT] Custom polling loop started (raw HTTPS)');
+        this.pollTask = pollLoop();
+        console.log(`[BOT] Custom polling loop started for @${me.result?.username || me.result?.first_name || 'bot'}`);
 
         return true;
       }
@@ -2596,6 +2637,16 @@ ${businessHours}
   }
 
   async shutdown() {
+    // Stop the custom polling loop first so it can never feed updates
+    // into a freshly-assigned bot instance after a restart.
+    if (this.pollAbort) {
+      try { this.pollAbort.abort(); } catch { /* ignore */ }
+      this.pollAbort = null;
+    }
+    if (this.pollTask) {
+      try { await Promise.race([this.pollTask, new Promise(r => setTimeout(r, 3000))]); } catch { /* ignore */ }
+      this.pollTask = null;
+    }
     if (this.bot) {
       try {
         await this.bot.stopPolling();

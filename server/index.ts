@@ -189,9 +189,15 @@ async function autoInitializeBot(server: any) {
       log('⚠️  Database unavailable, falling back to environment token');
     }
 
-    // Initialize the bot using DB token or environment token
-    // BOT1_TOKEN takes priority over TELEGRAM_BOT_TOKEN for single-bot dev mode
-    const token = tokenFromDb || process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+    // Initialize the bot using environment token (priority) or DB token
+    // BOT1_TOKEN/TELEGRAM_BOT_TOKEN take priority so the env always controls
+    // which bot is being polled — the DB value is only a fallback / persistence.
+    const envToken = process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+    const token = envToken || tokenFromDb;
+    if (envToken && tokenFromDb && envToken !== tokenFromDb) {
+      log(`⚠️  DB bot_token (...${tokenFromDb.slice(-6)}) differs from env token (...${envToken.slice(-6)}); using env token and updating DB`);
+      try { await storage.setBotSetting({ key: 'bot_token', value: envToken }); } catch {}
+    }
     if (token) {
       await teleShopBot.initialize(token);
       log('🚀 Telegram bot initialized and running');
