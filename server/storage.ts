@@ -1504,6 +1504,37 @@ const ARRAY_RETURNING_METHODS = new Set([
 const DB_SKIP_MS = 15_000; // Re-attempt DB connection every 15 seconds
 let dbUnavailableUntil = 0;
 
+// Only trip the circuit breaker on real connectivity / transport errors.
+// Validation, unique-constraint, FK, syntax, etc. should propagate to the caller
+// without disabling the database for everyone else.
+function isConnectivityError(err: any): boolean {
+  const msg = (err?.message || String(err || '')).toLowerCase();
+  const code = err?.code || '';
+  // Postgres class 08 = connection exception (always transport-level)
+  // Class 57 is operator intervention — only specific subcodes are connectivity-related;
+  // 57014 (query_canceled / statement_timeout) is NOT a transport outage, exclude it.
+  if (typeof code === 'string') {
+    if (code.startsWith('08')) return true;
+    if (['57P01','57P02','57P03','57P04'].includes(code)) return true;
+  }
+  // Common Node/network error codes
+  const netCodes = ['econnrefused','etimedout','econnreset','enotfound','epipe','ehostunreach','enetunreach'];
+  if (typeof code === 'string' && netCodes.includes(code.toLowerCase())) return true;
+  // Neon/serverless specific indicators
+  return (
+    msg.includes('endpoint has been disabled') ||
+    msg.includes('endpoint is disabled') ||
+    msg.includes('connection terminated') ||
+    msg.includes('connection refused') ||
+    msg.includes('connect etimedout') ||
+    msg.includes('socket hang up') ||
+    (msg.includes('timeout') && msg.includes('connect')) ||
+    msg.includes('database is starting up') ||
+    msg.includes('the server closed the connection') ||
+    (msg.includes('connection') && msg.includes('closed'))
+  );
+}
+
 // In-memory fallback for user preferences (language/currency) when DB is unavailable.
 // This ensures language switching works in the bot even without a database connection.
 const userPreferencesCache = new Map<string, UserPreferences>();
@@ -1549,6 +1580,7 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
                 const msg = err?.message || String(err);
                 console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
               }
+              if (!isConnectivityError(err)) throw err;
               dbUnavailableUntil = Date.now() + DB_SKIP_MS;
             }
           }
@@ -1570,6 +1602,7 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
                 const msg = err?.message || String(err);
                 console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
               }
+              if (!isConnectivityError(err)) throw err;
               dbUnavailableUntil = Date.now() + DB_SKIP_MS;
             }
           }
@@ -1594,6 +1627,7 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
                 const msg = err?.message || String(err);
                 console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
               }
+              if (!isConnectivityError(err)) throw err;
               dbUnavailableUntil = Date.now() + DB_SKIP_MS;
             }
           }
@@ -1628,6 +1662,7 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
                 const msg = err?.message || String(err);
                 console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
               }
+              if (!isConnectivityError(err)) throw err;
               dbUnavailableUntil = Date.now() + DB_SKIP_MS;
             }
           }
@@ -1655,6 +1690,7 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
                 const msg = err?.message || String(err);
                 console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
               }
+              if (!isConnectivityError(err)) throw err;
               dbUnavailableUntil = Date.now() + DB_SKIP_MS;
             }
           }
@@ -1669,15 +1705,17 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
           return await (value as Function).apply(target, args);
         } catch (err: any) {
           const msg = err?.message || String(err);
-          // Only log each method name once to avoid log spam
-          if (!warnedMethods.has(methodName)) {
-            warnedMethods.add(methodName);
-            console.warn(`[DB SAFE] ${methodName} failed (DB unavailable): ${msg.substring(0, 80)}`);
+          // Only trip the breaker on real connectivity errors, not validation/constraint errors
+          if (isConnectivityError(err)) {
+            if (!warnedMethods.has(methodName)) {
+              warnedMethods.add(methodName);
+              console.warn(`[DB SAFE] ${methodName} failed (DB unavailable): ${msg.substring(0, 80)}`);
+            }
+            dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
           }
-          // Mark DB as unavailable for next DB_SKIP_MS milliseconds
-          dbUnavailableUntil = Date.now() + DB_SKIP_MS;
-          // Return empty array for collection methods, undefined for everything else
-          return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
+          // Real DB error (constraint violation, validation, etc) — let the caller handle it
+          throw err;
         }
       };
     }
