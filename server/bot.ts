@@ -3,25 +3,26 @@ import https from 'https';
 import { storage } from './storage.js';
 import { i18n } from './services/i18n-service.js';
 
-// Raw getUpdates via Node's built-in fetch — bypasses node-telegram-bot-api's
-// broken `request` library transport which hangs indefinitely in this environment.
+// Raw getUpdates via Node's built-in fetch — identical to the working
+// /api/_debug/get-updates route handler. node-telegram-bot-api's `request`
+// transport hangs in this env so we run our own polling loop.
 let rawDebugCount = 0;
 async function rawGetUpdates(token: string, offset: number, timeoutSec: number): Promise<any[]> {
   const url = `https://api.telegram.org/bot${token}/getUpdates?offset=${offset}&timeout=${timeoutSec}&limit=100`;
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), (timeoutSec + 5) * 1000);
+  const timer = setTimeout(() => ctrl.abort(), (timeoutSec + 10) * 1000);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
-    const text = await res.text();
-    if (rawDebugCount < 3) {
+    const r = await fetch(url, { signal: ctrl.signal });
+    const text = await r.text();
+    if (rawDebugCount < 5) {
       rawDebugCount++;
-      console.log(`[POLL DEBUG #${rawDebugCount}] tokenLen=${token.length} status=${res.status} bodyLen=${text.length} body[0..300]=${text.slice(0,300)}`);
+      console.log(`[POLL DEBUG #${rawDebugCount}] offset=${offset} status=${r.status} bodyLen=${text.length} body[0..400]=${text.slice(0,400)}`);
     }
     const json: any = JSON.parse(text);
     if (json.ok) return json.result || [];
     throw new Error(`${json.error_code} ${json.description}`);
   } finally {
-    clearTimeout(t);
+    clearTimeout(timer);
   }
 }
 
@@ -215,7 +216,7 @@ export class TeleShopBot {
             tick++;
             console.log(`[POLL] tick=${tick} requesting offset=${offset}...`);
             try {
-              const updates = await rawGetUpdates(token, offset, 2);
+              const updates = await rawGetUpdates(token, offset, 25);
               console.log(`[POLL] tick=${tick} returned ${updates?.length ?? 0} updates`);
               if (updates && updates.length) {
                 for (const update of updates) {
@@ -227,6 +228,8 @@ export class TeleShopBot {
                   }
                 }
               }
+              // Small breather between long-polls to avoid any rate-limiting
+              await new Promise(r => setTimeout(r, 500));
             } catch (err: any) {
               const msg = err?.message || String(err);
               if (msg.includes('409')) {
