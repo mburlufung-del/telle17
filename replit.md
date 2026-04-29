@@ -157,3 +157,9 @@ Telegram only allows one poller per bot token. Running the same `BOT1_TOKEN` in 
 - **Bot Configuration**: Dynamic bot settings with real-time updates
 - **Customer Inquiries**: Centralized inbox for customer communications
 - **Broadcast System**: Marketing message distribution with user targeting
+### VPS Image Storage (Apr 2026)
+On Hostinger VPS (76.13.61.211) the Replit object-storage sidecar isn't available, so `server/simpleObjectStorage.ts` and `server/routes.ts` have a local-filesystem fallback active when `PRIVATE_OBJECT_DIR` is unset:
+- `getObjectEntityUploadURL()` returns `/upload-bucket/.private/uploads/<uuid>`
+- `PUT /upload-bucket/.private/uploads/:objectId` writes the body (UUID validated) to `/app/uploads/<uuid>.<ext>`, with magic-byte content-type check and a `.ext` sidecar
+- `GET /objects/*` serves files directly from `/app/uploads` with the correct image MIME type
+- Each bot in `docker-compose.yml` mounts its own named volume (`bot1_uploads`…`bot17_uploads`) at `/app/uploads`, so images persist across container restarts

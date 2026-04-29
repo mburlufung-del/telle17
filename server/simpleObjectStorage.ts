@@ -3,6 +3,14 @@ import { randomUUID } from "crypto";
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 
+// True when running outside of Replit (e.g. Hostinger VPS) — there is no
+// Replit object-storage sidecar so we fall back to local filesystem storage.
+export function isLocalImageMode(): boolean {
+  return !process.env.PRIVATE_OBJECT_DIR;
+}
+
+export const LOCAL_UPLOAD_DIR = process.env.LOCAL_UPLOAD_DIR || "/app/uploads";
+
 export class ObjectNotFoundError extends Error {
   constructor() {
     super("Object not found");
@@ -27,17 +35,19 @@ export class SimpleObjectStorageService {
     return dir;
   }
 
-  // Gets the upload URL for an object entity using Replit's sidecar API
+  // Gets the upload URL for an object entity. In Replit this returns a signed
+  // GCS URL; on a self-hosted VPS it returns a local PUT endpoint that the
+  // frontend can upload to with the same flow.
   async getObjectEntityUploadURL(): Promise<string> {
-    const privateObjectDir = this.getPrivateObjectDir();
-    if (!privateObjectDir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
+    const objectId = randomUUID();
+
+    if (isLocalImageMode()) {
+      // Returned URL has a structure compatible with the frontend's
+      // /bucket-name/.private/uploads/<id> -> /objects/uploads/<id> rewrite.
+      return `/upload-bucket/.private/uploads/${objectId}`;
     }
 
-    const objectId = randomUUID();
+    const privateObjectDir = this.getPrivateObjectDir();
     const fullPath = `${privateObjectDir}/uploads/${objectId}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);

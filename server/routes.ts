@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import express, { type Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { teleShopBot } from "./bot";
@@ -76,29 +76,45 @@ const upload = multer({
 
 // Helper function to upload buffer to object storage with content validation
 async function uploadToObjectStorage(buffer: Buffer, filename: string, mimeType?: string): Promise<string> {
-  const objectStorageService = new SimpleObjectStorageService();
-  
   console.log(`[UPLOAD] Uploading file: ${filename}, claimed type: ${mimeType}, size: ${buffer.length} bytes`);
-  
+
   // Dynamically import file-type (ESM module)
   const { fileTypeFromBuffer } = await import('file-type');
-  
+
   // Validate file content using magic bytes (not just headers)
   const fileType = await fileTypeFromBuffer(buffer);
-  
+
   if (!fileType) {
     throw new Error('Unable to determine file type from content');
   }
-  
+
   if (!fileType.mime.startsWith('image/')) {
     throw new Error(`Invalid file content: detected ${fileType.mime}. Only images are allowed.`);
   }
-  
+
   console.log(`[UPLOAD] Content validated: ${fileType.mime} (${fileType.ext})`);
-  
+
+  // Local filesystem fallback for self-hosted/VPS deployments where the
+  // Replit object-storage sidecar is unavailable.
+  const { isLocalImageMode, LOCAL_UPLOAD_DIR } = await import('./simpleObjectStorage.js');
+  if (isLocalImageMode()) {
+    const fs = await import('fs/promises');
+    const pathMod = await import('path');
+    const { randomUUID } = await import('crypto');
+    await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
+    const objectId = `${randomUUID()}.${fileType.ext}`;
+    const fullPath = pathMod.join(LOCAL_UPLOAD_DIR, objectId);
+    await fs.writeFile(fullPath, buffer);
+    const publicPath = `/objects/uploads/${objectId}`;
+    console.log(`[UPLOAD] Saved locally to ${fullPath} -> ${publicPath}`);
+    return publicPath;
+  }
+
+  const objectStorageService = new SimpleObjectStorageService();
+
   // Get presigned upload URL
   const uploadUrl = await objectStorageService.getObjectEntityUploadURL();
-  
+
   // Upload the file buffer to the presigned URL with validated MIME type
   const uploadResponse = await fetch(uploadUrl, {
     method: 'PUT',
@@ -107,11 +123,11 @@ async function uploadToObjectStorage(buffer: Buffer, filename: string, mimeType?
       'Content-Type': fileType.mime,
     },
   });
-  
+
   if (!uploadResponse.ok) {
     throw new Error(`Failed to upload file: ${uploadResponse.statusText}`);
   }
-  
+
   // Extract the public URL from the presigned URL (remove query params)
   const url = new URL(uploadUrl);
   const publicUrl = `${url.origin}${url.pathname}`;
@@ -1420,12 +1436,91 @@ function registerAllRoutes(app: Express): void {
     }
   });
 
+  // PUT target for direct browser uploads when running on VPS / outside Replit.
+  // The frontend gets this URL from /api/objects/upload and PUTs the file body here.
+  app.put("/upload-bucket/.private/uploads/:objectId", express.raw({ type: '*/*', limit: '20mb' }), async (req, res) => {
+    try {
+      const { isLocalImageMode, LOCAL_UPLOAD_DIR } = await import('./simpleObjectStorage.js');
+      if (!isLocalImageMode()) {
+        return res.status(404).json({ message: 'Not available in this environment' });
+      }
+      // Strict UUID format check to block any path-traversal attempts via :objectId.
+      const objectId = req.params.objectId;
+      if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(objectId)) {
+        return res.status(400).json({ message: 'Invalid object id' });
+      }
+      const { fileTypeFromBuffer } = await import('file-type');
+      const fs = await import('fs/promises');
+      const pathMod = await import('path');
+
+      const buf = req.body as Buffer;
+      if (!buf || !buf.length) return res.status(400).json({ message: 'Empty body' });
+
+      const fileType = await fileTypeFromBuffer(buf);
+      if (!fileType || !fileType.mime.startsWith('image/')) {
+        return res.status(400).json({ message: 'Only image files are allowed' });
+      }
+
+      await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
+      const filename = `${objectId}.${fileType.ext}`;
+      await fs.writeFile(pathMod.join(LOCAL_UPLOAD_DIR, filename), buf);
+      // Sidecar lets /objects/uploads/:id (no extension) resolve back to the file.
+      await fs.writeFile(pathMod.join(LOCAL_UPLOAD_DIR, `${objectId}.ext`), fileType.ext);
+      console.log(`[LOCAL-UPLOAD] Saved ${filename} (${buf.length} bytes)`);
+      res.status(200).json({ ok: true });
+    } catch (err: any) {
+      console.error('[LOCAL-UPLOAD] Failed:', err);
+      res.status(500).json({ message: err?.message || 'Upload failed' });
+    }
+  });
+
   // Serve uploaded objects (for images in broadcasts) - proxy for Telegram compatibility
   app.get("/objects/*", async (req, res) => {
     try {
+      const { isLocalImageMode, LOCAL_UPLOAD_DIR } = await import('./simpleObjectStorage.js');
+
+      // Local filesystem mode (VPS) — serve directly from disk.
+      if (isLocalImageMode()) {
+        const fs = await import('fs/promises');
+        const fsSync = await import('fs');
+        const pathMod = await import('path');
+
+        // Strip /objects/ and optional uploads/ prefix; reject path traversal.
+        let clean = req.path.replace(/^\/objects\//, '').replace(/^uploads\//, '');
+        if (!clean || clean.includes('..') || clean.includes('\0')) {
+          return res.status(400).send('bad path');
+        }
+
+        let candidate = pathMod.join(LOCAL_UPLOAD_DIR, clean);
+        let resolvedExt = pathMod.extname(candidate).slice(1);
+        try {
+          await fs.access(candidate);
+        } catch {
+          // No exact match — try resolving by id via the .ext sidecar.
+          try {
+            resolvedExt = (await fs.readFile(pathMod.join(LOCAL_UPLOAD_DIR, `${clean}.ext`), 'utf8')).trim();
+            candidate = pathMod.join(LOCAL_UPLOAD_DIR, `${clean}.${resolvedExt}`);
+            await fs.access(candidate);
+          } catch {
+            return res.status(404).send('Image not found');
+          }
+        }
+
+        const mimeMap: Record<string, string> = {
+          jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+          gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml',
+        };
+        res.set({
+          'Content-Type': mimeMap[resolvedExt.toLowerCase()] || 'application/octet-stream',
+          'Cache-Control': 'public, max-age=3600',
+          'Access-Control-Allow-Origin': '*',
+        });
+        return fsSync.createReadStream(candidate).pipe(res);
+      }
+
       const { SimpleObjectStorageService } = await import("./simpleObjectStorage.js");
       const objectStorageService = new SimpleObjectStorageService();
-      
+
       // Get the object path from the URL and get download URL
       const downloadURL = await objectStorageService.getObjectDownloadURL(req.path);
       console.log(`Proxying image from: ${downloadURL}`);
