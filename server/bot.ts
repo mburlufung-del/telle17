@@ -162,10 +162,24 @@ export class TeleShopBot {
         });
         
         // Handle polling errors gracefully (409 conflicts are common during restarts)
+        let conflictCount = 0;
+        let lastConflictLog = 0;
         this.bot.on('polling_error', (error: any) => {
-          // Ignore 409 Conflict errors - they happen during bot restarts and don't affect functionality
+          // 409 Conflict means another instance (e.g. the VPS deployment) is also polling
+          // this bot token. Telegram only allows ONE poller at a time, so updates get lost.
           if (error.code === 'ETELEGRAM' && error.message.includes('409 Conflict')) {
-            // Silently ignore - bot will continue working
+            conflictCount++;
+            const now = Date.now();
+            // Log at most once every 30s so the issue is visible without flooding logs
+            if (now - lastConflictLog > 30000) {
+              console.warn(
+                `[BOT] ⚠️  ${conflictCount} x 409 Conflict from Telegram — another instance ` +
+                `is polling this bot token (likely the VPS deployment). Stop one of them ` +
+                `or messages will be lost.`
+              );
+              lastConflictLog = now;
+              conflictCount = 0;
+            }
             return;
           }
           // Log other errors
