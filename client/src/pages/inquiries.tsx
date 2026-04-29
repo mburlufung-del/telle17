@@ -10,6 +10,7 @@ interface Inquiry {
   id: string
   telegramUserId: string
   customerName: string
+  username?: string | null
   message: string
   productId: string | null
   contactInfo: string
@@ -171,9 +172,19 @@ export default function Inquiries() {
                         </Button>
                       )}
                       <Button
-                        onClick={() => window.open(`https://t.me/${inquiry.telegramUserId}`, '_blank')}
+                        onClick={() => {
+                          const url = inquiry.username
+                            ? `https://t.me/${inquiry.username.replace(/^@/, '')}`
+                            : `tg://user?id=${inquiry.telegramUserId}`
+                          window.open(url, '_blank')
+                        }}
                         size="sm"
                         variant="outline"
+                        title={
+                          inquiry.username
+                            ? `Open chat with @${inquiry.username.replace(/^@/, '')}`
+                            : `Open Telegram chat with user ID ${inquiry.telegramUserId} (requires Telegram app)`
+                        }
                       >
                         <ExternalLink className="w-4 h-4 mr-1" />
                         Reply
