@@ -105,18 +105,30 @@ Shared global data (not partitioned):
 - **Deployment Strategy**: Users can deploy 1-10 bots incrementally without rebuilding infrastructure
 
 ### Deployment Architecture
-- **Hosting**: Hostinger VPS at 72.60.20.38
-- **Containerization**: Docker with docker-compose orchestration
-- **Bot Capacity**: Designed for 10 bots on ports 5001-5010
-- **Database**: Single PostgreSQL instance shared across all bots
-- **Bot 1**: ✅ Deployed and operational on port 5001 (@mdphpwelt_shopbot)
-- **Bots 2-10**: Ports 5002-5010 reserved for future deployment
+- **Hosting**: Hostinger VPS at 76.13.61.211 (new VPS as of April 29, 2026 — replaces old 72.60.20.38)
+- **Containerization**: Docker with docker-compose orchestration (`docker compose` v2 plugin)
+- **Bot Capacity**: 17 bots on ports 5001-5017
+- **Database**: Single PostgreSQL 16 instance shared across all bots (postgres service in compose)
+- **Bot 1**: ✅ Deployed and operational on port 5001 (@temegrantBot, BOT1_TOKEN, ID 8689944722)
+- **Bots 2-17**: Images pre-built and tagged; tokens added one at a time as needed
 
-### VPS Configuration
+### VPS Configuration (April 29, 2026)
 - **Location**: /var/www/telegrambot
+- **OS**: Ubuntu 24.04.4 LTS, 2 cores, 7.8 GB RAM, 96 GB disk
 - **Docker Network**: telegrambot_default
-- **PostgreSQL**: telegrambot-postgres-1 (internal port 5432)
+- **PostgreSQL**: telegrambot-postgres-1 (internal port 5432, mapped to 5432 on host)
 - **Environment**: Production mode with tsx runtime
+- **PUBLIC_URL**: docker-compose.yml was patched on the VPS to use http://76.13.61.211:<port> instead of http://localhost:<port> so image links work in Telegram
+
+### Adding More Bots (procedure)
+1. SSH in: `ssh root@76.13.61.211`
+2. Edit `/var/www/telegrambot/.env.docker` and set `BOTn_TOKEN=...`
+3. Start it: `cd /var/www/telegrambot && docker compose --env-file .env.docker up -d botN`
+4. Tail logs: `docker compose logs -f botN`
+5. Dashboard: `http://76.13.61.211:500N` (e.g. bot2 → :5002, bot17 → :5017)
+
+### Important: Polling Conflicts
+Telegram only allows one poller per bot token. Running the same `BOT1_TOKEN` in both Replit (dev) and the VPS at the same time produces `409 Conflict` warnings and lost messages. Stop one of them when testing the other.
 
 ## External Dependencies
 
