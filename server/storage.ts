@@ -1504,6 +1504,23 @@ const ARRAY_RETURNING_METHODS = new Set([
 const DB_SKIP_MS = 15_000; // Re-attempt DB connection every 15 seconds
 let dbUnavailableUntil = 0;
 
+// In-memory fallback for user preferences (language/currency) when DB is unavailable.
+// This ensures language switching works in the bot even without a database connection.
+const userPreferencesCache = new Map<string, UserPreferences>();
+
+function buildPreferencesFromInsert(input: InsertUserPreferences): UserPreferences {
+  const existing = userPreferencesCache.get(input.telegramUserId);
+  const now = new Date();
+  return {
+    id: existing?.id ?? `mem_${input.telegramUserId}`,
+    telegramUserId: input.telegramUserId,
+    languageCode: input.languageCode ?? existing?.languageCode ?? 'en',
+    currencyCode: input.currencyCode ?? existing?.currencyCode ?? 'USD',
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  } as UserPreferences;
+}
+
 function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
   const warnedMethods = new Set<string>();
   return new Proxy(instance, {
@@ -1512,6 +1529,138 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
       if (typeof value !== 'function') return value;
       return async (...args: unknown[]) => {
         const methodName = String(prop);
+
+        // Special handling for user preferences — keep them in memory so the bot's
+        // language switcher works even when the database is unreachable.
+        if (methodName === 'setUserPreferences') {
+          const input = args[0] as InsertUserPreferences;
+          const merged = buildPreferencesFromInsert(input);
+          userPreferencesCache.set(input.telegramUserId, merged);
+          if (Date.now() >= dbUnavailableUntil) {
+            try {
+              const dbResult = await (value as Function).apply(target, args);
+              if (dbResult) {
+                userPreferencesCache.set(input.telegramUserId, dbResult);
+                return dbResult;
+              }
+            } catch (err: any) {
+              if (!warnedMethods.has(methodName)) {
+                warnedMethods.add(methodName);
+                const msg = err?.message || String(err);
+                console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
+              }
+              dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            }
+          }
+          return merged;
+        }
+
+        if (methodName === 'getUserPreferences') {
+          const userId = args[0] as string;
+          if (Date.now() >= dbUnavailableUntil) {
+            try {
+              const dbResult = await (value as Function).apply(target, args);
+              if (dbResult) {
+                userPreferencesCache.set(userId, dbResult);
+                return dbResult;
+              }
+            } catch (err: any) {
+              if (!warnedMethods.has(methodName)) {
+                warnedMethods.add(methodName);
+                const msg = err?.message || String(err);
+                console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
+              }
+              dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            }
+          }
+          return userPreferencesCache.get(userId);
+        }
+
+        if (methodName === 'updateUserPreferences') {
+          const userId = args[0] as string;
+          const partial = (args[1] || {}) as Partial<InsertUserPreferences>;
+          // Force telegramUserId to come from the explicit arg, not from partial
+          const inputForMerge = { ...partial, telegramUserId: userId } as InsertUserPreferences;
+          if (Date.now() >= dbUnavailableUntil) {
+            try {
+              const dbResult = await (value as Function).apply(target, args);
+              if (dbResult) {
+                userPreferencesCache.set(userId, dbResult);
+              }
+              return dbResult;
+            } catch (err: any) {
+              if (!warnedMethods.has(methodName)) {
+                warnedMethods.add(methodName);
+                const msg = err?.message || String(err);
+                console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
+              }
+              dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            }
+          }
+          // DB unavailable: only return a merged object if a prior record exists in cache.
+          // This matches the DB semantics where updating a non-existent row returns undefined.
+          if (!userPreferencesCache.has(userId)) {
+            return undefined;
+          }
+          const merged = buildPreferencesFromInsert(inputForMerge);
+          userPreferencesCache.set(userId, merged);
+          return merged;
+        }
+
+        if (methodName === 'getUserLanguage') {
+          const userId = args[0] as string;
+          if (Date.now() >= dbUnavailableUntil) {
+            try {
+              const dbResult = await (value as Function).apply(target, args);
+              if (dbResult) {
+                // Backfill cache so future outages return last known value
+                const existing = userPreferencesCache.get(userId);
+                userPreferencesCache.set(userId, buildPreferencesFromInsert({
+                  telegramUserId: userId,
+                  languageCode: dbResult,
+                  currencyCode: existing?.currencyCode ?? 'USD',
+                } as InsertUserPreferences));
+                return dbResult;
+              }
+            } catch (err: any) {
+              if (!warnedMethods.has(methodName)) {
+                warnedMethods.add(methodName);
+                const msg = err?.message || String(err);
+                console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
+              }
+              dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            }
+          }
+          return userPreferencesCache.get(userId)?.languageCode || 'en';
+        }
+
+        if (methodName === 'getUserCurrency') {
+          const userId = args[0] as string;
+          if (Date.now() >= dbUnavailableUntil) {
+            try {
+              const dbResult = await (value as Function).apply(target, args);
+              if (dbResult) {
+                // Backfill cache so future outages return last known value
+                const existing = userPreferencesCache.get(userId);
+                userPreferencesCache.set(userId, buildPreferencesFromInsert({
+                  telegramUserId: userId,
+                  languageCode: existing?.languageCode ?? 'en',
+                  currencyCode: dbResult,
+                } as InsertUserPreferences));
+                return dbResult;
+              }
+            } catch (err: any) {
+              if (!warnedMethods.has(methodName)) {
+                warnedMethods.add(methodName);
+                const msg = err?.message || String(err);
+                console.warn(`[DB SAFE] ${methodName} failed (using in-memory cache): ${msg.substring(0, 80)}`);
+              }
+              dbUnavailableUntil = Date.now() + DB_SKIP_MS;
+            }
+          }
+          return userPreferencesCache.get(userId)?.currencyCode || 'USD';
+        }
+
         // Circuit breaker: skip DB call entirely if recently unavailable
         if (Date.now() < dbUnavailableUntil) {
           return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
