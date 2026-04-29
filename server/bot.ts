@@ -2598,17 +2598,18 @@ Please respond to this customer inquiry from the admin dashboard.`;
     const botSettings = await storage.getBotSettings();
     const operatorContactSetting = botSettings.find(s => s.key === 'operator_username');
     const responseTimeSetting = botSettings.find(s => s.key === 'response_time');
-    
+    const supportMessageSetting = botSettings.find(s => s.key === 'support_message');
+
     const operatorContact = operatorContactSetting?.value || '@murzion';
     const responseTime = responseTimeSetting?.value || '2-4 hours';
-    
-    const message = `💬 <b>Send Message to Support</b>
 
-Please describe your issue or question. Our support team will respond within ${responseTime}.
+    const defaultMessage = `💬 <b>Send Message to Support</b>
+
+Please describe your issue or question. Our support team will respond within {response_time}.
 
 📞 Direct Contact:
-• Contact ${operatorContact} directly on Telegram
-• Your User ID: ${userId}
+• Contact {operator} directly on Telegram
+• Your User ID: {user_id}
 
 📝 What to include:
 • Order number (if applicable)
@@ -2617,6 +2618,12 @@ Please describe your issue or question. Our support team will respond within ${r
 • Any error messages you received
 
 Type your message below and send it:`;
+
+    const template = supportMessageSetting?.value || defaultMessage;
+    const message = template
+      .replace(/\{response_time\}/g, responseTime)
+      .replace(/\{operator\}/g, operatorContact)
+      .replace(/\{user_id\}/g, userId);
 
     await this.sendAutoVanishMessage(chatId, message, {
       parse_mode: 'HTML',

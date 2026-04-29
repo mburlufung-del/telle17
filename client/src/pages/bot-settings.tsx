@@ -416,6 +416,22 @@ export default function BotSettings() {
               <div className="text-sm text-muted-foreground bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <strong>Tip:</strong> Use {'{username}'} in your message to automatically insert the user's Telegram username (e.g., @john_doe)
               </div>
+
+              <SettingInput
+                settingKey="support_message"
+                label="Send Message to Support"
+                placeholder={'💬 Send Message to Support\n\nPlease describe your issue. Our team will respond within {response_time}.\n\nContact {operator} directly\nYour User ID: {user_id}'}
+                type="textarea"
+              />
+              <div className="text-sm text-muted-foreground bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <strong>Tip:</strong> Shown when a customer taps <em>💬 Send Message to Support</em>. Supports HTML (e.g. <code>&lt;b&gt;bold&lt;/b&gt;</code>) and these placeholders:
+                <ul className="list-disc pl-5 mt-1">
+                  <li><code>{'{response_time}'}</code> — your configured response time</li>
+                  <li><code>{'{operator}'}</code> — operator's Telegram username</li>
+                  <li><code>{'{user_id}'}</code> — the customer's Telegram ID</li>
+                </ul>
+                Leave blank to use the default message.
+              </div>
             </CardContent>
           </Card>
         </div>
