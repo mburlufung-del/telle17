@@ -1483,6 +1483,7 @@ function extractBotId(token: string | undefined): string {
 // For multi-store architecture, extract bot ID from token
 // In multi-bot deployment, each bot process has its own TELEGRAM_BOT_TOKEN env var
 // and creates its own storage instance with isolated data
-const botId = extractBotId(process.env.TELEGRAM_BOT_TOKEN);
+// BOT1_TOKEN takes priority in development if TELEGRAM_BOT_TOKEN is not the correct bot
+const botId = extractBotId(process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN);
 console.log(`✅ Initializing storage for Bot ID: ${botId}`);
 export const storage = new DatabaseStorage(botId);

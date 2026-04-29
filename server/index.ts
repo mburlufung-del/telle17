@@ -182,7 +182,8 @@ async function autoInitializeBot(server: any) {
     }
 
     // Initialize the bot using DB token or environment token
-    const token = tokenFromDb || process.env.TELEGRAM_BOT_TOKEN;
+    // BOT1_TOKEN takes priority over TELEGRAM_BOT_TOKEN for single-bot dev mode
+    const token = tokenFromDb || process.env.BOT1_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
     if (token) {
       await teleShopBot.initialize(token);
       log('🚀 Telegram bot initialized and running');
