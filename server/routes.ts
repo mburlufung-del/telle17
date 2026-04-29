@@ -759,7 +759,11 @@ function registerAllRoutes(app: Express): void {
       const setting = await storage.setBotSetting(settingData);
       res.json(setting);
     } catch (error) {
-      res.status(400).json({ message: "Invalid setting data" });
+      console.error('[bot/settings POST] failed:', error instanceof Error ? error.message : error, 'body=', req.body);
+      res.status(400).json({
+        message: "Invalid setting data",
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   });
 
