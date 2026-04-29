@@ -1543,7 +1543,6 @@ function buildPreferencesFromInsert(input: InsertUserPreferences): UserPreferenc
   const existing = userPreferencesCache.get(input.telegramUserId);
   const now = new Date();
   return {
-    id: existing?.id ?? `mem_${input.telegramUserId}`,
     telegramUserId: input.telegramUserId,
     languageCode: input.languageCode ?? existing?.languageCode ?? 'en',
     currencyCode: input.currencyCode ?? existing?.currencyCode ?? 'USD',
