@@ -2,6 +2,9 @@ import TelegramBot from 'node-telegram-bot-api';
 import { storage } from './storage.js';
 import { i18n } from './services/i18n-service.js';
 
+// Auto-vanish window: every bot message is removed after this many ms of inactivity
+const AUTO_VANISH_MS = 10 * 60 * 1000;
+
 export class TeleShopBot {
   private bot: TelegramBot | null = null;
   private userMessages: Map<number, number[]> = new Map();
@@ -419,10 +422,10 @@ export class TeleShopBot {
       
       console.log(`[INSTANT-VANISH] Cleared previous messages and sent new message ${message.message_id} for user ${chatId}`);
       
-      // Set up 6-hour auto-deletion timer
+      // Set up auto-deletion timer: everything in the bot vanishes after 10 minutes
       const vanishTimer = setTimeout(async () => {
         await this.clearUserChatHistory(chatId);
-      }, 6 * 60 * 60 * 1000); // 6 hours in milliseconds
+      }, AUTO_VANISH_MS);
       
       this.autoVanishTimers.set(chatId, vanishTimer);
       
@@ -492,22 +495,22 @@ export class TeleShopBot {
       this.autoVanishTimers.delete(chatId);
 
       // Send a brief notice about auto-cleanup (this message will also auto-vanish)
-      const cleanupNotice = "🕐 Chat history automatically cleared after 6 hours.\n\n" +
+      const cleanupNotice = "🕐 Chat history automatically cleared after 10 minutes.\n\n" +
                            "✅ Your order history is safely preserved and can be accessed anytime.\n\n" +
                            "Type /start to begin a new session.";
       
       const noticeMessage = await this.bot.sendMessage(chatId, cleanupNotice);
       
-      // This notice will also auto-vanish after 1 hour
+      // This notice will also auto-vanish after 10 minutes
       setTimeout(async () => {
         try {
           await this.bot?.deleteMessage(chatId, noticeMessage.message_id);
         } catch (error) {
           // Ignore deletion errors
         }
-      }, 60 * 60 * 1000); // 1 hour
+      }, AUTO_VANISH_MS);
 
-      console.log(`[AUTO-VANISH] Cleared ${deletedCount}/${userMsgIds.length} messages for user ${chatId} after 6 hours`);
+      console.log(`[AUTO-VANISH] Cleared ${deletedCount}/${userMsgIds.length} messages for user ${chatId} after 10 minutes`);
     } catch (error) {
       console.error('Error clearing user chat history:', error);
     }
@@ -522,10 +525,10 @@ export class TeleShopBot {
       clearTimeout(existingTimer);
     }
 
-    // Set new 6-hour timer
+    // Set new 10-minute timer
     const vanishTimer = setTimeout(async () => {
       await this.clearUserChatHistory(chatId);
-    }, 6 * 60 * 60 * 1000); // 6 hours in milliseconds
+    }, AUTO_VANISH_MS);
     
     this.autoVanishTimers.set(chatId, vanishTimer);
   }
@@ -707,22 +710,23 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
       
       if (!chatId || !data) return;
       
-      // Track user for broadcast functionality on callback queries too
-      await storage.trackUser(chatId.toString(), {
-        username: query.from?.username,
-        first_name: query.from?.first_name,
-        last_name: query.from?.last_name
-      });
-      
-      await storage.incrementMessageCount();
-      
-      // Answer the callback query to remove loading state - skip if old query
+      // Answer the callback query FIRST to remove the spinner — never block on this
       try {
         await this.bot?.answerCallbackQuery(query.id);
-      } catch (error) {
-        // Skip processing old/invalid callback queries
-        return;
+      } catch (_) {
+        // Old/expired query — keep handling the click anyway so the user sees a response
       }
+      
+      // Track user for broadcast functionality on callback queries (non-critical, don't block on DB)
+      try {
+        await storage.trackUser(chatId.toString(), {
+          username: query.from?.username,
+          first_name: query.from?.first_name,
+          last_name: query.from?.last_name
+        });
+      } catch (_) {}
+      
+      try { await storage.incrementMessageCount(); } catch (_) {}
       
       // Handle all callback data patterns
       if (data === 'listings') {
