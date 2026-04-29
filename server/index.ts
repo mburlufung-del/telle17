@@ -161,22 +161,30 @@ async function initializeBotWithTimeout(server: any) {
 
 async function autoInitializeBot(server: any) {
   try {
-    // Check for bot token in database or environment
-    const settings = await storage.getBotSettings();
-    const tokenSetting = settings.find(s => s.key === 'bot_token');
-    
-    // Auto-configure token from environment if not in database
-    if (!tokenSetting && process.env.TELEGRAM_BOT_TOKEN) {
-      await storage.setBotSetting({
-        key: 'bot_token',
-        value: process.env.TELEGRAM_BOT_TOKEN
-      });
-      log('✅ Bot token auto-configured from environment');
+    let tokenFromDb: string | undefined;
+
+    // Try to get token from database, but don't fail if DB is unavailable
+    try {
+      const settings = await storage.getBotSettings();
+      const tokenSetting = settings.find(s => s.key === 'bot_token');
+      tokenFromDb = tokenSetting?.value;
+
+      // Save env token to DB if not already stored
+      if (!tokenSetting && process.env.TELEGRAM_BOT_TOKEN) {
+        await storage.setBotSetting({
+          key: 'bot_token',
+          value: process.env.TELEGRAM_BOT_TOKEN
+        });
+        log('✅ Bot token auto-configured from environment');
+      }
+    } catch (dbError) {
+      log('⚠️  Database unavailable, falling back to environment token');
     }
 
-    // Initialize the bot
-    if (tokenSetting?.value || process.env.TELEGRAM_BOT_TOKEN) {
-      await teleShopBot.initialize();
+    // Initialize the bot using DB token or environment token
+    const token = tokenFromDb || process.env.TELEGRAM_BOT_TOKEN;
+    if (token) {
+      await teleShopBot.initialize(token);
       log('🚀 Telegram bot initialized and running');
     } else {
       log('⚠️  No bot token found, skipping bot initialization');
@@ -187,6 +195,6 @@ async function autoInitializeBot(server: any) {
     const errorMsg = error instanceof Error ? error.message : JSON.stringify(error);
     log(`❌ Bot initialization step failed: ${errorMsg}`);
     console.error('Full error:', error);
-    throw error; // Re-throw to be caught by timeout wrapper
+    throw error;
   }
 }
