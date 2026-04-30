@@ -412,34 +412,57 @@ export class TeleShopBot {
           console.log(`Attempting to send to user ${userId} (chatId: ${chatId})`);
           
           if (imageUrl && imageUrl.trim() !== '') {
-            // Send image with caption
-            // Convert relative path to full URL
+            // Resolve image to a Buffer when possible — uploading bytes directly
+            // is far more reliable than asking Telegram to fetch a URL (which
+            // returns "wrong type of the web page content" if the URL is
+            // unreachable from Telegram or chunked-encoded, etc).
             const baseUrl = this.getBaseUrl();
             const fullImageUrl = imageUrl.startsWith('http') ? imageUrl : `${baseUrl}${imageUrl}`;
-            
-            console.log(`Sending broadcast image to user ${userId}:`, fullImageUrl);
-            
-            // Test the image URL accessibility first
+
+            let photoPayload: Buffer | string = fullImageUrl;
             try {
-              const testResponse = await fetch(fullImageUrl, { method: 'HEAD' });
-              console.log(`Image URL test for ${userId}: ${testResponse.status}`);
-            } catch (testError) {
-              console.log(`Image URL test failed: ${testError}`);
+              // Local-FS uploads → read straight from disk
+              const localMatch = imageUrl.match(/^\/objects\/uploads\/(.+)$/);
+              if (localMatch && !process.env.PRIVATE_OBJECT_DIR) {
+                const fs = await import('fs/promises');
+                const pathMod = await import('path');
+                const uploadDir = process.env.LOCAL_UPLOAD_DIR || '/app/uploads';
+                let p = pathMod.join(uploadDir, localMatch[1]);
+                try { await fs.access(p); }
+                catch {
+                  const ext = (await fs.readFile(pathMod.join(uploadDir, `${localMatch[1]}.ext`), 'utf8')).trim();
+                  p = pathMod.join(uploadDir, `${localMatch[1]}.${ext}`);
+                }
+                photoPayload = await fs.readFile(p);
+              } else if (fullImageUrl.startsWith('http')) {
+                // Fetch ourselves so Telegram doesn't have to reach our host
+                const r = await fetch(fullImageUrl);
+                if (r.ok) {
+                  const ab = await r.arrayBuffer();
+                  photoPayload = Buffer.from(ab);
+                }
+              }
+            } catch (e: any) {
+              console.log(`[BROADCAST] Could not pre-fetch image, falling back to URL:`, e?.message);
             }
-            
+
+            const sendOptions: any = {
+              caption: this.mdToHtml(message),
+              parse_mode: 'HTML',
+            };
+            // node-telegram-bot-api needs a filename hint when uploading a Buffer
+            const photoOptions = Buffer.isBuffer(photoPayload)
+              ? { filename: 'image.png', contentType: 'image/png' }
+              : undefined;
+
+            console.log(`Sending broadcast image to user ${userId} (${Buffer.isBuffer(photoPayload) ? `${photoPayload.length}B buffer` : 'URL'})`);
+
             try {
-              await this.bot!.sendPhoto(chatId, fullImageUrl, {
-                caption: this.mdToHtml(message),
-                parse_mode: 'HTML'
-              });
+              await this.bot!.sendPhoto(chatId, photoPayload as any, sendOptions, photoOptions as any);
             } catch (photoError: any) {
               console.log(`Failed to send photo, trying as document:`, photoError?.message);
-              // Fallback to sending as document if photo fails
               try {
-                await this.bot!.sendDocument(chatId, fullImageUrl, {
-                  caption: this.mdToHtml(message),
-                  parse_mode: 'HTML'
-                });
+                await this.bot!.sendDocument(chatId, photoPayload as any, sendOptions, photoOptions as any);
               } catch (docError) {
                 console.log(`Document also failed, sending text only:`, docError);
                 await this.bot!.sendMessage(chatId, `${this.mdToHtml(message)}\n\n[Image could not be sent - ${fullImageUrl}]`, {
@@ -2073,11 +2096,30 @@ ${businessHours}
             parse_mode: 'HTML'
           });
         } else {
-          // Fallback: If image not in memory, try URL (for external images)
+          // Fallback: read /objects/uploads/<id> from local disk if available,
+          // otherwise hand Telegram a URL.
           const baseUrl = this.getBaseUrl();
           const fullImageUrl = product.imageUrl.startsWith('http') ? product.imageUrl : `${baseUrl}${product.imageUrl}`;
-          console.log(`Image not in memory, trying URL: ${fullImageUrl}`);
-          sentMessage = await this.bot?.sendPhoto(chatId, fullImageUrl, {
+          let payload: Buffer | string = fullImageUrl;
+          const localMatch = product.imageUrl.match(/^\/objects\/uploads\/(.+)$/);
+          if (localMatch && !process.env.PRIVATE_OBJECT_DIR) {
+            try {
+              const fs = await import('fs/promises');
+              const pathMod = await import('path');
+              const uploadDir = process.env.LOCAL_UPLOAD_DIR || '/app/uploads';
+              let p = pathMod.join(uploadDir, localMatch[1]);
+              try { await fs.access(p); }
+              catch {
+                const ext = (await fs.readFile(pathMod.join(uploadDir, `${localMatch[1]}.ext`), 'utf8')).trim();
+                p = pathMod.join(uploadDir, `${localMatch[1]}.${ext}`);
+              }
+              payload = await fs.readFile(p);
+              console.log(`[PRODUCT] Loaded local product image (${(payload as Buffer).length}B)`);
+            } catch (e: any) {
+              console.log(`[PRODUCT] Local read failed, falling back to URL:`, e?.message);
+            }
+          }
+          sentMessage = await this.bot?.sendPhoto(chatId, payload as any, {
             caption: `📦 <b>${this.escapeHtml(product.name)}</b>\n💰 <b>${this.escapeHtml(localizedPrice.formattedPrice)}</b>`,
             parse_mode: 'HTML'
           });

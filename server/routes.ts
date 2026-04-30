@@ -1482,7 +1482,6 @@ function registerAllRoutes(app: Express): void {
       // Local filesystem mode (VPS) — serve directly from disk.
       if (isLocalImageMode()) {
         const fs = await import('fs/promises');
-        const fsSync = await import('fs');
         const pathMod = await import('path');
 
         // Strip /objects/ and optional uploads/ prefix; reject path traversal.
@@ -1510,12 +1509,23 @@ function registerAllRoutes(app: Express): void {
           jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
           gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml',
         };
-        res.set({
-          'Content-Type': mimeMap[resolvedExt.toLowerCase()] || 'application/octet-stream',
-          'Cache-Control': 'public, max-age=3600',
-          'Access-Control-Allow-Origin': '*',
+        const contentType = mimeMap[resolvedExt.toLowerCase()] || 'application/octet-stream';
+
+        // Use res.sendFile so Content-Length, ETag, and ranges are set correctly —
+        // Telegram rejects chunked-encoded image responses ("wrong type of the
+        // web page content").
+        return res.sendFile(candidate, {
+          headers: {
+            'Content-Type': contentType,
+            'Cache-Control': 'public, max-age=3600',
+            'Access-Control-Allow-Origin': '*',
+          },
+        }, (err) => {
+          if (err && !res.headersSent) {
+            console.error('[OBJECTS] sendFile error:', err);
+            res.status(500).send('Failed to serve file');
+          }
         });
-        return fsSync.createReadStream(candidate).pipe(res);
       }
 
       const { SimpleObjectStorageService } = await import("./simpleObjectStorage.js");
