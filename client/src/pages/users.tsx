@@ -47,6 +47,7 @@ export default function UsersPage() {
 
   const { data: users, isLoading, isError } = useQuery<TrackedUser[]>({
     queryKey: ["/api/users/all"],
+    refetchInterval: 15000,
   });
 
   const filtered = useMemo(() => {

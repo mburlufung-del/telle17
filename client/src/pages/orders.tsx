@@ -16,7 +16,7 @@ interface Order {
 export default function Orders() {
   const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
-    refetchInterval: false, // Only refetch when manually invalidated
+    refetchInterval: 15000,
   })
 
   const getStatusColor = (status: string) => {

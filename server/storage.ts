@@ -1117,10 +1117,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserActiveSession(telegramUserId: string): Promise<OperatorSession | undefined> {
+    // Return sessions in either 'waiting' or 'active' state so the bot can
+    // forward user messages to the operator regardless of which status the
+    // session is currently in.
+    const { inArray } = await import('drizzle-orm');
     const result = await db.select().from(operatorSessions)
       .where(this.withBotId(operatorSessions, and(
         eq(operatorSessions.telegramUserId, telegramUserId),
-        eq(operatorSessions.status, "waiting")
+        inArray(operatorSessions.status, ["waiting", "active"])
       )))
       .orderBy(desc(operatorSessions.createdAt));
     return result[0];
