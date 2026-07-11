@@ -63,6 +63,8 @@ export class TeleShopBot {
   private autoVanishTimers: Map<number, NodeJS.Timeout> = new Map();
   private pollAbort: AbortController | null = null;
   private pollTask: Promise<void> | null = null;
+  // Users who clicked "Live Support" and are expected to type their first message.
+  private pendingSupportUsers: Set<string> = new Set();
 
   // Get the correct base URL for image construction
   private getBaseUrl(): string {
@@ -765,10 +767,20 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
       console.log(`[MESSAGE] Processing text: "${messageText}"`);
       await storage.incrementMessageCount();
       
-      // Check if user has active support session
+      // If the user just clicked "Live Support" and is typing their first message,
+      // create the session now (reliable alternative to the fragile `once` listener).
+      if (this.pendingSupportUsers.has(userId) && msg.text && !msg.text.startsWith('/')) {
+        this.pendingSupportUsers.delete(userId);
+        await this.createLiveSupportSession(chatId, userId, msg.text, msg.from?.username);
+        return;
+      }
+
+      // Check if user has an open support session (waiting or active).
+      // Forward their message to the operator regardless of which state
+      // the session is in — the admin can see it and reply from the dashboard.
       const activeSession = await storage.getUserActiveSession(userId);
-      if (activeSession && activeSession.status === 'active' && msg.text) {
-        // Add message to active support session
+      if (activeSession && msg.text) {
+        // Add message to support session
         await storage.addSupportMessage({
           sessionId: activeSession.id,
           senderType: 'customer',
@@ -1531,13 +1543,10 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
       parse_mode: 'HTML',
       reply_markup: keyboard
     });
-    
-    // Set up one-time message listener for the support request
-    this.bot?.once('message', async (msg) => {
-      if (msg.chat.id === chatId && msg.text && !msg.text.startsWith('/')) {
-        await this.createLiveSupportSession(chatId, userId, msg.text, msg.from?.username);
-      }
-    });
+
+    // Mark this user as pending so the regular message handler creates the
+    // session when their next text arrives (avoids the `once` race condition).
+    this.pendingSupportUsers.add(userId);
   }
 
   private async createLiveSupportSession(chatId: number, userId: string, message: string, username?: string) {

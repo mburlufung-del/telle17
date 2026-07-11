@@ -1970,9 +1970,13 @@ function registerAllRoutes(app: Express): void {
         messageType: "text",
       });
 
-      await storage.updateOperatorSession(id, {
-        lastMessage: message,
-      });
+      // When the operator sends the first reply, activate the session so the
+      // customer's follow-up messages are forwarded back to the dashboard.
+      const sessionUpdate: any = { lastMessage: message };
+      if (senderType === "operator" && session.status === "waiting") {
+        sessionUpdate.status = "active";
+      }
+      await storage.updateOperatorSession(id, sessionUpdate);
 
       if (senderType === "operator") {
         try {
