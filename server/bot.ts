@@ -65,6 +65,10 @@ export class TeleShopBot {
   private pollTask: Promise<void> | null = null;
   // Users who clicked "Live Support" and are expected to type their first message.
   private pendingSupportUsers: Set<string> = new Set();
+  // Users in the checkout address-entry step: userId → { methodId, orderNumber }
+  private pendingAddressUsers: Map<string, { methodId: string; orderNumber: string }> = new Map();
+  // Users who clicked "Contact Support" and are expected to type their inquiry message.
+  private pendingInquiryUsers: Set<string> = new Set();
 
   // Get the correct base URL for image construction
   private getBaseUrl(): string {
@@ -772,6 +776,23 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
       if (this.pendingSupportUsers.has(userId) && msg.text && !msg.text.startsWith('/')) {
         this.pendingSupportUsers.delete(userId);
         await this.createLiveSupportSession(chatId, userId, msg.text, msg.from?.username);
+        return;
+      }
+
+      // If the user is in the checkout address-entry step, handle their text as
+      // delivery address — do NOT create an inquiry.
+      if (this.pendingAddressUsers.has(userId) && msg.text && !msg.text.startsWith('/')) {
+        const { methodId, orderNumber } = this.pendingAddressUsers.get(userId)!;
+        this.pendingAddressUsers.delete(userId);
+        await this.handleAddressConfirmation(chatId, userId, msg.text, methodId, orderNumber, msg.from?.username);
+        return;
+      }
+
+      // If the user clicked "Contact Support" and is typing their inquiry message,
+      // route directly to createSupportInquiry — do NOT double-create via the fallback below.
+      if (this.pendingInquiryUsers.has(userId) && msg.text && !msg.text.startsWith('/')) {
+        this.pendingInquiryUsers.delete(userId);
+        await this.createSupportInquiry(chatId, userId, msg.text, msg.from?.username);
         return;
       }
 
@@ -2806,12 +2827,8 @@ Type your message below and send it:`;
       }
     });
 
-    // Set up message listener for support inquiry
-    this.bot?.once('message', async (msg) => {
-      if (msg.chat.id === chatId && msg.text && !msg.text.startsWith('/')) {
-        await this.createSupportInquiry(chatId, userId, msg.text, msg.from?.username);
-      }
-    });
+    // Mark user as awaiting inquiry text (checked first in the message handler)
+    this.pendingInquiryUsers.add(userId);
   }
 
   private async handleEmailSupport(chatId: number, userId: string) {
@@ -3004,12 +3021,8 @@ Type your complete information below:`;
         }
       });
 
-      // Set up address listener
-      this.bot?.once('message', async (msg) => {
-        if (msg.chat.id === chatId && msg.text && !msg.text.startsWith('/')) {
-          await this.handleAddressConfirmation(chatId, userId, msg.text, methodId, orderNumber, msg.from?.username);
-        }
-      });
+      // Mark user as awaiting address input (checked first in the message handler)
+      this.pendingAddressUsers.set(userId, { methodId, orderNumber });
     }
   }
 
