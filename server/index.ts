@@ -77,6 +77,16 @@ function setupStaticFiles() {
   try {
     const distPath = path.resolve(process.cwd(), 'dist', 'public');
     
+    // Prevent browsers from caching index.html — each Docker build generates
+    // a new JS bundle hash, so a stale cached index.html causes 404s on the JS.
+    app.use((req, res, next) => {
+      if (req.path === '/' || req.path.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+      }
+      next();
+    });
+
     // Serve static files (CSS, JS, images, etc.)
     app.use(express.static(distPath));
     
@@ -91,6 +101,8 @@ function setupStaticFiles() {
       // Only serve HTML to browser requests
       const accept = req.headers.accept || '';
       if (accept.includes('text/html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
         res.sendFile(path.resolve(distPath, 'index.html'));
       } else {
         next();

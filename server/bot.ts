@@ -781,9 +781,20 @@ Use the buttons below to explore our catalog, manage your cart, or get support.`
 
       // If the user is in the checkout address-entry step, handle their text as
       // delivery address — do NOT create an inquiry.
+      // Also check DB in case the bot restarted after pendingAddressUsers was set.
+      if (!this.pendingAddressUsers.has(userId)) {
+        try {
+          const dbPending = await storage.getBotSetting('checkout_pending_' + userId);
+          if (dbPending && dbPending.value) {
+            const parsed = JSON.parse(dbPending.value);
+            this.pendingAddressUsers.set(userId, parsed);
+          }
+        } catch {}
+      }
       if (this.pendingAddressUsers.has(userId) && msg.text && !msg.text.startsWith('/')) {
         const { methodId, orderNumber } = this.pendingAddressUsers.get(userId)!;
         this.pendingAddressUsers.delete(userId);
+        try { await storage.setBotSetting({ key: 'checkout_pending_' + userId, value: '' }); } catch {}
         await this.handleAddressConfirmation(chatId, userId, msg.text, methodId, orderNumber, msg.from?.username);
         return;
       }
@@ -3022,7 +3033,9 @@ Type your complete information below:`;
       });
 
       // Mark user as awaiting address input (checked first in the message handler)
+      // Persist to DB so the state survives a container restart.
       this.pendingAddressUsers.set(userId, { methodId, orderNumber });
+      try { await storage.setBotSetting({ key: 'checkout_pending_' + userId, value: JSON.stringify({ methodId, orderNumber }) }); } catch {}
     }
   }
 
