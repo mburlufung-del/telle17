@@ -624,7 +624,7 @@ function registerAllRoutes(app: Express): void {
     }
   });
 
-  app.put("/api/orders/:id/status", async (req, res) => {
+  const handleOrderStatusUpdate = async (req: any, res: any) => {
     try {
       const { status } = req.body;
       if (!status) {
@@ -638,7 +638,9 @@ function registerAllRoutes(app: Express): void {
     } catch (error) {
       res.status(400).json({ message: "Failed to update order status" });
     }
-  });
+  };
+  app.put("/api/orders/:id/status", handleOrderStatusUpdate);
+  app.patch("/api/orders/:id/status", handleOrderStatusUpdate);
 
   // Cart routes
   app.get("/api/cart/:telegramUserId", async (req, res) => {

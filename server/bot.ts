@@ -3229,7 +3229,7 @@ Include your Order Number: ${orderNumber}`;
         }
       }
 
-      // Create order with completed status since payment is confirmed
+      // Create order as 'pending' so admin can verify payment and update status
       console.log(`[ORDER] Creating new order for user ${userId} - ${orderNumber}`);
       const orderId = await storage.createOrder({
         orderNumber: orderNumber.replace('#', ''), // Store the consistent order number
@@ -3237,7 +3237,7 @@ Include your Order Number: ${orderNumber}`;
         telegramUserId: userId,
         contactInfo: 'Telegram contact',
         totalAmount: total.toFixed(2),
-        status: 'completed',
+        status: 'pending',
         items: JSON.stringify(orderItems)
       });
 
