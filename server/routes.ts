@@ -1262,7 +1262,7 @@ function registerAllRoutes(app: Express): void {
       chunks.push(chunk);
     });
 
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const fullBuffer = Buffer.concat(chunks);
         let imageBuffer = fullBuffer;
@@ -1299,13 +1299,31 @@ function registerAllRoutes(app: Express): void {
         const imageId = `product-${fileHash}`;
         const imageUrl = `/api/images/${imageId}`;
 
-        // Store the actual image data in memory
+        // Store in memory for immediate serving
         (global as any).imageStore = (global as any).imageStore || new Map();
         (global as any).imageStore.set(imageId, {
           data: imageBuffer,
           contentType: contentType,
           timestamp: Date.now()
         });
+
+        // Also persist to disk so images survive container restarts
+        try {
+          const { isLocalImageMode, LOCAL_UPLOAD_DIR } = await import('./simpleObjectStorage.js');
+          if (isLocalImageMode()) {
+            const fs = await import('fs/promises');
+            const pathMod = await import('path');
+            await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
+            const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+            const diskPath = pathMod.join(LOCAL_UPLOAD_DIR, `${imageId}.${ext}`);
+            await fs.writeFile(diskPath, imageBuffer);
+            // sidecar so GET can recover the content-type
+            await fs.writeFile(diskPath + '.ct', contentType);
+            console.log(`[IMAGE] Saved to disk: ${diskPath}`);
+          }
+        } catch (diskErr: any) {
+          console.warn('[IMAGE] Disk write failed (in-memory only):', diskErr?.message);
+        }
 
         console.log("Stored image with ID:", imageId, "Size:", imageBuffer.length, "Type:", contentType);
 
@@ -1326,27 +1344,56 @@ function registerAllRoutes(app: Express): void {
     });
   });
 
-  // Serve uploaded images - actual stored image data
-  app.get("/api/images/:imageId", (req, res) => {
+  // Serve uploaded images - check memory first, then disk, then placeholder
+  app.get("/api/images/:imageId", async (req, res) => {
     try {
       const imageId = req.params.imageId;
       const imageStore = (global as any).imageStore || new Map();
       const imageData = imageStore.get(imageId);
 
       if (imageData && imageData.data) {
-        // Serve the actual uploaded image
         res.setHeader('Content-Type', imageData.contentType);
         res.setHeader('Cache-Control', 'public, max-age=3600');
         res.setHeader('Content-Length', imageData.data.length.toString());
         res.send(imageData.data);
-        console.log("Served actual uploaded image:", imageId, "Size:", imageData.data.length);
-      } else {
-        // Fallback to consistent placeholder if image not found
-        const seed = parseInt(imageId.replace(/\D/g, ''), 10) || 1;
-        const imageUrl = `https://picsum.photos/300/200?random=${seed}`;
-        res.redirect(302, imageUrl);
-        console.log("Served placeholder for missing image:", imageId);
+        console.log("Served image from memory:", imageId);
+        return;
       }
+
+      // Not in memory — try loading from disk (survives container restarts)
+      try {
+        const { isLocalImageMode, LOCAL_UPLOAD_DIR } = await import('./simpleObjectStorage.js');
+        if (isLocalImageMode()) {
+          const fs = await import('fs/promises');
+          const pathMod = await import('path');
+          // Try each common image extension
+          const exts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+          let found = false;
+          for (const ext of exts) {
+            const diskPath = pathMod.join(LOCAL_UPLOAD_DIR, `${imageId}.${ext}`);
+            try {
+              const data = await fs.readFile(diskPath);
+              // Recover content-type from sidecar or guess from extension
+              let ct = 'image/jpeg';
+              try { ct = (await fs.readFile(diskPath + '.ct', 'utf8')).trim(); } catch {}
+              // Cache back in memory for subsequent requests
+              (global as any).imageStore.set(imageId, { data, contentType: ct, timestamp: Date.now() });
+              res.setHeader('Content-Type', ct);
+              res.setHeader('Cache-Control', 'public, max-age=3600');
+              res.setHeader('Content-Length', data.length.toString());
+              res.send(data);
+              console.log(`[IMAGE] Served from disk: ${diskPath}`);
+              found = true;
+              break;
+            } catch { /* try next ext */ }
+          }
+          if (found) return;
+        }
+      } catch { /* fall through */ }
+
+      // Nothing found — return 404 (don't redirect to random picsum images)
+      res.status(404).json({ message: "Image not found" });
+      console.log("Image not found:", imageId);
     } catch (error) {
       console.error("Error serving image:", error);
       res.status(500).json({ message: "Failed to serve image" });

@@ -65,22 +65,39 @@ export function ObjectUploader({
   }
 
   const handleImageUpload = async (file: File): Promise<string> => {
-    // Upload the actual file to get a unique URL
-    const formData = new FormData()
-    formData.append('image', file)
-    
-    const uploadResponse = await fetch('/api/upload/image', {
+    // Step 1: get the upload URL (relative path on VPS, signed GCS URL on Replit)
+    const urlResp = await fetch('/api/objects/upload', {
       method: 'POST',
-      body: formData,
+      headers: { 'Content-Type': 'application/json' },
     })
+    if (!urlResp.ok) throw new Error('Failed to get upload URL')
+    const { uploadURL } = await urlResp.json()
 
-    if (!uploadResponse.ok) {
-      throw new Error('Failed to upload image')
+    // Step 2: PUT the raw file bytes to the upload URL (saves to disk on VPS)
+    const uploadResponse = await fetch(uploadURL, {
+      method: 'PUT',
+      body: file,
+      headers: { 'Content-Type': file.type },
+    })
+    if (!uploadResponse.ok) throw new Error('Failed to upload file')
+
+    // Step 3: derive the serving URL
+    // uploadURL is either a relative path  /upload-bucket/.private/uploads/{uuid}
+    // or an absolute GCS URL              https://storage.googleapis.com/.../.private/uploads/{uuid}
+    // In both cases we want               /objects/uploads/{uuid}
+    let pathname: string
+    try {
+      pathname = new URL(uploadURL).pathname
+    } catch {
+      pathname = uploadURL
     }
+    const uploadsIdx = pathname.indexOf('/uploads/')
+    const imageUrl = uploadsIdx >= 0
+      ? `/objects${pathname.slice(uploadsIdx)}`
+      : `/objects/uploads/${Date.now()}`
 
-    const result = await uploadResponse.json()
-    console.log('Upload response:', result);
-    return result.imageUrl
+    console.log('Upload complete, image URL:', imageUrl)
+    return imageUrl
   }
 
   const handleButtonClick = () => {
