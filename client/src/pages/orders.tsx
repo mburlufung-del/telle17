@@ -61,7 +61,7 @@ export default function Orders() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
 
-  const { data: orders = [], isLoading, refetch } = useQuery<Order[]>({
+  const { data: orders = [], isLoading, isError, error, refetch } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
     refetchInterval: 15000,
   })
@@ -215,6 +215,14 @@ export default function Orders() {
 
       {/* Order list */}
       <div className="space-y-4">
+        {isError && (
+          <Card className="border-red-200">
+            <CardContent className="p-4 text-red-600 text-sm">
+              ⚠️ Failed to load orders: {String((error as any)?.message || 'Unknown error')}
+              <Button variant="outline" size="sm" className="ml-3" onClick={() => refetch()}>Retry</Button>
+            </CardContent>
+          </Card>
+        )}
         {isLoading ? (
           <Card><CardContent className="text-center py-10 text-gray-500">Loading orders…</CardContent></Card>
         ) : filteredOrders.length === 0 ? (

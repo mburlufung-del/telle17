@@ -48,6 +48,13 @@ app.get('/', (req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Prevent browser from caching any API responses
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
+
 function log(message: string, source: string = 'express') {
   const timestamp = new Date();
   const formattedTime = timestamp.toLocaleString("en-US", {
