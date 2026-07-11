@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ShoppingCart, Package, DollarSign, Calendar, User, MapPin, RefreshCw } from 'lucide-react'
+import { ShoppingCart, Package, DollarSign, Calendar, User, MapPin, RefreshCw, Search, X } from 'lucide-react'
 import { apiRequest, queryClient } from '@/lib/queryClient'
 import { useToast } from '@/hooks/use-toast'
 
@@ -30,6 +31,7 @@ interface Order {
 }
 
 const ALL_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled']
+const STATUS_FILTER_OPTIONS = ['all', ...ALL_STATUSES]
 
 function statusColor(status: string) {
   switch (status.toLowerCase()) {
@@ -56,6 +58,8 @@ function formatPrice(val: string | number | undefined) {
 export default function Orders() {
   const { toast } = useToast()
   const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
 
   const { data: orders = [], isLoading, refetch } = useQuery<Order[]>({
     queryKey: ['/api/orders'],
@@ -64,7 +68,11 @@ export default function Orders() {
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
-      apiRequest(`/api/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }), headers: { 'Content-Type': 'application/json' } }),
+      apiRequest(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+        headers: { 'Content-Type': 'application/json' },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] })
       toast({ title: 'Order status updated' })
@@ -76,13 +84,28 @@ export default function Orders() {
     },
   })
 
-  const pending     = orders.filter(o => o.status === 'pending').length
-  const processing  = orders.filter(o => ['confirmed', 'processing'].includes(o.status)).length
-  const completed   = orders.filter(o => ['shipped', 'delivered', 'completed'].includes(o.status)).length
-  const revenue     = orders.reduce((s, o) => s + Number(o.totalAmount ?? 0), 0)
+  const filteredOrders = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return orders.filter(o => {
+      const matchesSearch = !q ||
+        (o.orderNumber || '').toLowerCase().includes(q) ||
+        (o.customerName || '').toLowerCase().includes(q) ||
+        o.telegramUserId.toLowerCase().includes(q) ||
+        (o.shippingAddress || '').toLowerCase().includes(q)
+      const matchesStatus = statusFilter === 'all' || o.status === statusFilter
+      return matchesSearch && matchesStatus
+    })
+  }, [orders, search, statusFilter])
+
+  const pending    = orders.filter(o => o.status === 'pending').length
+  const processing = orders.filter(o => ['confirmed', 'processing'].includes(o.status)).length
+  const completed  = orders.filter(o => ['shipped', 'delivered', 'completed'].includes(o.status)).length
+  const revenue    = orders.reduce((s, o) => s + Number(o.totalAmount ?? 0), 0)
 
   return (
     <div className="space-y-4 md:space-y-6 p-4 md:p-6">
+
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold">Order Management</h1>
@@ -100,6 +123,7 @@ export default function Orders() {
         </div>
       </div>
 
+      {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
@@ -147,19 +171,73 @@ export default function Orders() {
         </Card>
       </div>
 
+      {/* Search + Filter bar */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Search by order #, customer name, or Telegram ID…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-9 pr-9"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-44">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_FILTER_OPTIONS.map(s => (
+              <SelectItem key={s} value={s} className="capitalize">
+                {s === 'all' ? 'All statuses' : s}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Results count when searching */}
+      {(search || statusFilter !== 'all') && !isLoading && (
+        <p className="text-sm text-gray-500">
+          Showing {filteredOrders.length} of {orders.length} orders
+          {search && <> matching "<span className="font-medium">{search}</span>"</>}
+          {statusFilter !== 'all' && <> with status <span className="font-medium capitalize">{statusFilter}</span></>}
+        </p>
+      )}
+
+      {/* Order list */}
       <div className="space-y-4">
         {isLoading ? (
           <Card><CardContent className="text-center py-10 text-gray-500">Loading orders…</CardContent></Card>
-        ) : orders.length === 0 ? (
+        ) : filteredOrders.length === 0 ? (
           <Card>
             <CardContent className="text-center py-10">
               <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
-              <p className="text-gray-600">Orders from your Telegram bot will appear here.</p>
+              {orders.length === 0 ? (
+                <>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
+                  <p className="text-gray-600">Orders from your Telegram bot will appear here.</p>
+                </>
+              ) : (
+                <>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No orders match your search</h3>
+                  <Button variant="outline" size="sm" onClick={() => { setSearch(''); setStatusFilter('all') }}>
+                    Clear filters
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
         ) : (
-          orders.map((order) => {
+          filteredOrders.map((order) => {
             const items = parseItems(order.items)
             const isUpdating = updatingId === order.id
             return (
@@ -170,9 +248,12 @@ export default function Orders() {
                       <CardTitle className="text-base md:text-lg">
                         Order {order.orderNumber ? `#${order.orderNumber}` : `#${order.id.slice(0, 8)}`}
                       </CardTitle>
-                      <div className="flex items-center text-xs md:text-sm text-gray-500 mt-1">
-                        <Calendar className="w-4 h-4 mr-1 flex-shrink-0" />
-                        {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString()}
+                      <div className="flex items-center text-xs md:text-sm text-gray-500 mt-1 gap-3">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-4 h-4 flex-shrink-0" />
+                          {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString()}
+                        </span>
+                        <span className="text-gray-400">Telegram: {order.telegramUserId}</span>
                       </div>
                     </div>
                     <div className="flex sm:flex-col items-center sm:items-end gap-2">
@@ -184,14 +265,14 @@ export default function Orders() {
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <div className="flex items-center text-sm text-gray-600">
-                        <User className="w-4 h-4 mr-1 flex-shrink-0" />
+                      <div className="flex items-center text-sm text-gray-600 gap-1">
+                        <User className="w-4 h-4 flex-shrink-0" />
                         {order.customerName || `User ${order.telegramUserId}`}
                       </div>
                       {order.shippingAddress && order.shippingAddress !== 'TBD' && (
-                        <div className="flex items-start text-sm text-gray-600">
-                          <MapPin className="w-4 h-4 mr-1 mt-0.5 flex-shrink-0" />
-                          <span className="break-words">{order.shippingAddress}</span>
+                        <div className="flex items-start text-sm text-gray-600 gap-1">
+                          <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                          <span className="break-words whitespace-pre-line">{order.shippingAddress}</span>
                         </div>
                       )}
                       <div className="pt-2">
@@ -224,13 +305,13 @@ export default function Orders() {
                         <div className="space-y-1">
                           {items.map((item: OrderItem, idx: number) => (
                             <div key={idx} className="text-sm text-gray-600">
-                              • {item.productName || `Product ${item.productId?.slice(0, 8)}`}
+                              • {item.productName || `Product ${(item.productId || '').slice(0, 8)}`}
                               {' '}× {item.quantity} = {formatPrice(item.total ?? (Number(item.price) * item.quantity))}
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <p className="text-sm text-gray-500">No item details available</p>
+                        <p className="text-sm text-gray-500">No item details</p>
                       )}
                     </div>
                   </div>
