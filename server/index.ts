@@ -159,6 +159,13 @@ setupServer().catch((error) => {
 
 // Initialize bot with timeout and error handling
 async function initializeBotWithTimeout(server: any) {
+  if (process.env.DISABLE_BOT_INITIALIZATION === 'true') {
+    botStatus = 'disabled';
+    botInitError = null;
+    log('ℹ️  Bot initialization disabled by configuration; dashboard-only mode');
+    return;
+  }
+
   const timeout = 10000; // 10 second timeout (reduced from 30s)
   
   try {

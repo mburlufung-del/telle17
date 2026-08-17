@@ -44,17 +44,21 @@ echo "📥 Cloning repository..."
 mkdir -p /var/www
 cd /var/www
 
-# Remove existing directory if present
 if [ -d "telegrambot" ]; then
-    echo "🗑️  Removing existing telegrambot directory..."
-    rm -rf telegrambot
+    echo "⚠️  /var/www/telegrambot already exists; leaving it in place to protect the existing deployment and database configuration."
+    echo "   Update it separately with git pull if needed."
+else
+    git clone https://github.com/TERRA237/telegrambotfinally.git telegrambot
 fi
-
-git clone https://github.com/TERRA237/telegrambotfinally.git telegrambot
 cd telegrambot
 
 # Create .env.docker from example
-cp .env.docker.example .env.docker
+if [ ! -f .env.docker ]; then
+    cp .env.docker.example .env.docker
+    echo "✅ Created .env.docker from the example file"
+else
+    echo "✅ Preserved existing .env.docker"
+fi
 
 echo ""
 echo "=========================================="
@@ -66,14 +70,16 @@ echo ""
 echo "1. Add your bot tokens:"
 echo "   nano /var/www/telegrambot/.env.docker"
 echo ""
-echo "2. Deploy all bots:"
+echo "2. Add only the bot tokens you want to run to .env.docker."
+echo ""
+echo "3. Deploy the configured bots safely (this preserves the PostgreSQL volume):"
 echo "   cd /var/www/telegrambot"
-echo "   docker-compose --env-file .env.docker up -d"
+echo "   bash deploy-vps-services.sh"
 echo ""
-echo "3. View logs:"
-echo "   docker-compose logs -f"
+echo "4. View logs:"
+echo "   docker compose --env-file .env.docker logs -f"
 echo ""
-echo "4. Access dashboards:"
+echo "5. Access dashboards:"
 echo "   http://$(curl -s ifconfig.me):5001 (Bot 1)"
 echo "   http://$(curl -s ifconfig.me):5002 (Bot 2)"
 echo "   ... through port 5010 (Bot 10)"

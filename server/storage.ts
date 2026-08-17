@@ -1520,6 +1520,10 @@ function isConnectivityError(err: any): boolean {
   if (typeof code === 'string') {
     if (code.startsWith('08')) return true;
     if (['57P01','57P02','57P03','57P04'].includes(code)) return true;
+    // Treat authentication failures as database-unavailable for read paths.
+    // This keeps the dashboard usable in a misconfigured preview while the
+    // warning still makes the credential problem visible in server logs.
+    if (['28P01', '28P02'].includes(code)) return true;
   }
   // Common Node/network error codes
   const netCodes = ['econnrefused','etimedout','econnreset','enotfound','epipe','ehostunreach','enetunreach'];
@@ -1535,7 +1539,9 @@ function isConnectivityError(err: any): boolean {
     (msg.includes('timeout') && msg.includes('connect')) ||
     msg.includes('database is starting up') ||
     msg.includes('the server closed the connection') ||
-    (msg.includes('connection') && msg.includes('closed'))
+    (msg.includes('connection') && msg.includes('closed')) ||
+    msg.includes('password authentication failed') ||
+    msg.includes('authentication failed')
   );
 }
 

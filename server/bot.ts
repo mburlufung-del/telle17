@@ -2699,7 +2699,9 @@ ${businessHours}
 
   getConfig() {
     return {
-      mode: process.env.NODE_ENV === 'production' ? 'webhook' : 'polling',
+      mode: process.env.DISABLE_BOT_INITIALIZATION === 'true'
+        ? 'disabled'
+        : process.env.NODE_ENV === 'production' ? 'webhook' : 'polling',
       environment: process.env.NODE_ENV || 'development'
     };
   }

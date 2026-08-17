@@ -44,7 +44,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "DISABLE_BOT_INITIALIZATION=true npm run dev"
 waitForPort = 5000
 
 [agent]
