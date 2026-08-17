@@ -1,0 +1,127 @@
+[build]: 2026-08-17T14:30:19.900632 Pulling project images
+[build]: 2026-08-17T14:30:19.901158 ------------------------------
+[build]: 2026-08-17T14:30:19.970244 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT4_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.970298 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT6_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.970316 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT7_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.970324 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT14_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.970331 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT1_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.970338 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT16_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.972325 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT2_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.972358 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT12_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.972367 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT17_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.972374 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT5_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973267 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT8_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973286 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT9_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973294 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT10_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973301 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT11_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973503 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT13_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973651 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT15_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:19.973889 time="2026-08-17T14:30:19Z" level=warning msg="The \"BOT3_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:20.001947 time="2026-08-17T14:30:20Z" level=warning msg="/var/www/telegrambot/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+[build]: 2026-08-17T14:30:20.119487  bot10 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119539  bot17 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119545  bot3 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119551  bot11 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119555  bot13 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119560  bot5 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119565  bot7 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119570  bot12 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119580  bot9 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119593  bot4 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119598  bot2 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119602  bot8 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119606  bot14 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119611  bot15 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119615  bot16 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119620  bot6 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119624  bot1 Skipped No image to be pulled
+[build]: 2026-08-17T14:30:20.119628  Image postgres:16-alpine Pulling
+[build]: 2026-08-17T14:30:26.072693  Image postgres:16-alpine Pulled
+[build]: 2026-08-17T14:30:26.079856 ------------------------------
+[build]: 2026-08-17T14:30:26.080029 Deploying project
+[build]: 2026-08-17T14:30:26.080914 ------------------------------
+[build]: 2026-08-17T14:30:26.174486 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT13_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.174573 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT5_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.174724 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT7_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.174824 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT9_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175223 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT11_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175242 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT15_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175248 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT16_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175253 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT8_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175350 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT14_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175578 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT3_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175676 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT6_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175775 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT12_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175847 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT17_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.175956 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT1_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.176033 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT2_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.176545 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT4_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.176620 time="2026-08-17T14:30:26Z" level=warning msg="The \"BOT10_TOKEN\" variable is not set. Defaulting to a blank string."
+[build]: 2026-08-17T14:30:26.194630 time="2026-08-17T14:30:26Z" level=warning msg="/var/www/telegrambot/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+[build]: 2026-08-17T14:30:26.353232  Volume telegrambot_bot10_uploads Creating
+[build]: 2026-08-17T14:30:26.353286  Volume telegrambot_bot10_uploads Creating
+[build]: 2026-08-17T14:30:26.354227  Volume telegrambot_bot11_uploads Creating
+[build]: 2026-08-17T14:30:26.354247  Volume telegrambot_bot11_uploads Creating
+[build]: 2026-08-17T14:30:26.354253  Volume telegrambot_bot12_uploads Creating
+[build]: 2026-08-17T14:30:26.354258  Volume telegrambot_bot12_uploads Creating
+[build]: 2026-08-17T14:30:26.354263  Volume telegrambot_bot13_uploads Creating
+[build]: 2026-08-17T14:30:26.354267  Volume telegrambot_bot13_uploads Creating
+[build]: 2026-08-17T14:30:26.354272  Volume telegrambot_bot14_uploads Creating
+[build]: 2026-08-17T14:30:26.354276  Volume telegrambot_bot14_uploads Creating
+[build]: 2026-08-17T14:30:26.354280  Volume telegrambot_bot4_uploads Creating
+[build]: 2026-08-17T14:30:26.354285  Volume telegrambot_bot4_uploads Creating
+[build]: 2026-08-17T14:30:26.354289  Volume telegrambot_bot5_uploads Creating
+[build]: 2026-08-17T14:30:26.354294  Volume telegrambot_bot5_uploads Creating
+[build]: 2026-08-17T14:30:26.354298  Volume telegrambot_bot6_uploads Creating
+[build]: 2026-08-17T14:30:26.354303  Volume telegrambot_bot6_uploads Creating
+[build]: 2026-08-17T14:30:26.354307  Volume telegrambot_bot7_uploads Creating
+[build]: 2026-08-17T14:30:26.354311  Volume telegrambot_bot7_uploads Creating
+[build]: 2026-08-17T14:30:26.354315  Volume telegrambot_bot8_uploads Creating
+[build]: 2026-08-17T14:30:26.354332  Volume telegrambot_bot8_uploads Creating
+[build]: 2026-08-17T14:30:26.354336  Volume telegrambot_bot9_uploads Creating
+[build]: 2026-08-17T14:30:26.354340  Volume telegrambot_bot9_uploads Creating
+[build]: 2026-08-17T14:30:26.354345  Container telegrambot-postgres-1 Recreate
+[build]: 2026-08-17T14:30:26.357799  Volume telegrambot_bot11_uploads Created
+[build]: 2026-08-17T14:30:26.357835  Volume telegrambot_bot11_uploads Created
+[build]: 2026-08-17T14:30:26.359563  Volume telegrambot_bot5_uploads Created
+[build]: 2026-08-17T14:30:26.359588  Volume telegrambot_bot5_uploads Created
+[build]: 2026-08-17T14:30:26.361727  Volume telegrambot_bot10_uploads Created
+[build]: 2026-08-17T14:30:26.361777  Volume telegrambot_bot10_uploads Created
+[build]: 2026-08-17T14:30:26.363205  Volume telegrambot_bot12_uploads Created
+[build]: 2026-08-17T14:30:26.363229  Volume telegrambot_bot12_uploads Created
+[build]: 2026-08-17T14:30:26.366639  Volume telegrambot_bot13_uploads Created
+[build]: 2026-08-17T14:30:26.367428  Volume telegrambot_bot13_uploads Created
+[build]: 2026-08-17T14:30:26.369285  Volume telegrambot_bot14_uploads Created
+[build]: 2026-08-17T14:30:26.369306  Volume telegrambot_bot14_uploads Created
+[build]: 2026-08-17T14:30:26.373055  Volume telegrambot_bot7_uploads Created
+[build]: 2026-08-17T14:30:26.373199  Volume telegrambot_bot7_uploads Created
+[build]: 2026-08-17T14:30:26.375957  Volume telegrambot_bot8_uploads Created
+[build]: 2026-08-17T14:30:26.375986  Volume telegrambot_bot8_uploads Created
+[build]: 2026-08-17T14:30:26.379496  Volume telegrambot_bot9_uploads Created
+[build]: 2026-08-17T14:30:26.379552  Volume telegrambot_bot9_uploads Created
+[build]: 2026-08-17T14:30:26.380838  Volume telegrambot_bot4_uploads Created
+[build]: 2026-08-17T14:30:26.380861  Volume telegrambot_bot4_uploads Created
+[build]: 2026-08-17T14:30:26.382601  Volume telegrambot_bot6_uploads Created
+[build]: 2026-08-17T14:30:26.382621  Volume telegrambot_bot6_uploads Created
+[build]: 2026-08-17T14:30:26.688031  Container telegrambot-postgres-1 Recreated
+[build]: 2026-08-17T14:30:26.688087  Container telegrambot-bot1-1 Recreate
+[build]: 2026-08-17T14:30:26.688095  Container telegrambot-bot6-1 Creating
+[build]: 2026-08-17T14:30:26.688101  Container telegrambot-bot4-1 Creating
+[build]: 2026-08-17T14:30:26.688107  Container telegrambot-bot9-1 Creating
+[build]: 2026-08-17T14:30:26.688113  Container telegrambot-bot8-1 Creating
+[build]: 2026-08-17T14:30:26.688119  Container telegrambot-bot7-1 Creating
+[build]: 2026-08-17T14:30:26.688124  Container telegrambot-bot14-1 Creating
+[build]: 2026-08-17T14:30:26.688136  Container telegrambot-bot13-1 Creating
+[build]: 2026-08-17T14:30:26.688143  Container telegrambot-bot12-1 Creating
+[build]: 2026-08-17T14:30:26.688148  Container telegrambot-bot2-1 Recreate
+[build]: 2026-08-17T14:30:26.688155  Container telegrambot-bot10-1 Creating
+[build]: 2026-08-17T14:30:26.688167  Container telegrambot-bot5-1 Creating
+[build]: 2026-08-17T14:30:26.688179  Container telegrambot-bot11-1 Creating
+[build]: 2026-08-17T14:30:26.688186  Container telegrambot-bot3-1 Recreate
+[build]: 2026-08-17T14:30:26.688193  Container telegrambot-bot16-1 Recreate
+[build]: 2026-08-17T14:30:26.688201  Container telegrambot-bot17-1 Recreate
+[build]: 2026-08-17T14:30:26.688208  Container telegrambot-bot15-1 Recreate
+[build]: 2026-08-17T14:30:26.692900  service:bot11:1 Error response from daemon: No such image: telegrambot-bot11:latest
+[build]: 2026-08-17T14:30:26.693626 Error response from daemon: No such image: telegrambot-bot11:latest
+[build]: 2026-08-17T14:30:26.700860 ------------------------------
+[build]: 2026-08-17T14:30:26.700915 Project deployment failed
