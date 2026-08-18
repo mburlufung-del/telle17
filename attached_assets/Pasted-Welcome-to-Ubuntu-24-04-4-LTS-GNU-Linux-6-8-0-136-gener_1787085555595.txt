@@ -1,0 +1,61 @@
+Welcome to Ubuntu 24.04.4 LTS (GNU/Linux 6.8.0-136-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Tue Aug 18 20:37:05 UTC 2026
+
+  System load:  0.08              Processes:             146
+  Usage of /:   8.2% of 95.82GB   Users logged in:       0
+  Memory usage: 11%               IPv4 address for eth0: 76.13.61.211
+  Swap usage:   0%                IPv6 address for eth0: 2a02:4780:7:50c4::1
+
+ * Strictly confined Kubernetes makes edge and IoT secure. Learn how MicroK8s
+   just raised the bar for easy, resilient and secure K8s cluster deployment.
+
+   https://ubuntu.com/engage/secure-kubernetes-at-the-edge
+
+Expanded Security Maintenance for Applications is not enabled.
+
+39 updates can be applied immediately.
+1 of these updates is a standard security update.
+To see these additional updates run: apt list --upgradable
+
+Enable ESM Apps to receive additional future security updates.
+See https://ubuntu.com/esm or run: sudo pro status
+
+
+1 updates could not be installed automatically. For more details,
+see /var/log/unattended-upgrades/unattended-upgrades.log
+
+*** System restart required ***
+Last login: Mon Jun 29 14:14:45 2026 from 169.254.0.1
+root@srv1627925:~# cd /var/www/telegrambot
+
+# Pull/copy the updated project files first
+# Then update .env.docker with the credentials used by the existing postgres_data volume:
+nano .env.docker
+
+# Required values:
+POSTGRES_USER=...
+POSTGRES_PASSWORD=...
+POSTGRES_DB=teleshop
+
+# Do not delete postgres_data.
+bash deploy-vps-services.sh
+bash: deploy-vps-services.sh: No such file or directory
+root@srv1627925:/var/www/telegrambot# bash deploy-vps-services.sh
+bash: deploy-vps-services.sh: No such file or directory
+root@srv1627925:/var/www/telegrambot# curl http://127.0.0.1:5001/api/system/status
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/system/status</pre>
+</body>
+</html>
+root@srv1627925:/var/www/telegrambot# 
