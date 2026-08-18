@@ -1469,6 +1469,15 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
+export class DatabaseUnavailableError extends Error {
+  readonly code = 'DB_UNAVAILABLE';
+
+  constructor(message = 'Database is unavailable. Check the VPS PostgreSQL connection.') {
+    super(message);
+    this.name = 'DatabaseUnavailableError';
+  }
+}
+
 // Helper: Extract bot ID from Telegram bot token
 // Token format: BOT_ID:SECRET_KEY (e.g., "8467452442:AAESTxYaWdTGsacW6YSqTnITpQdj-e8-Nkw")
 function extractBotId(token: string | undefined): string {
@@ -1708,7 +1717,8 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
 
         // Circuit breaker: skip DB call entirely if recently unavailable
         if (Date.now() < dbUnavailableUntil) {
-          return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
+          if (ARRAY_RETURNING_METHODS.has(methodName)) return [];
+          throw new DatabaseUnavailableError();
         }
         try {
           return await (value as Function).apply(target, args);
@@ -1721,7 +1731,8 @@ function createSafeStorage(instance: DatabaseStorage): DatabaseStorage {
               console.warn(`[DB SAFE] ${methodName} failed (DB unavailable): ${msg.substring(0, 80)}`);
             }
             dbUnavailableUntil = Date.now() + DB_SKIP_MS;
-            return ARRAY_RETURNING_METHODS.has(methodName) ? [] : undefined;
+            if (ARRAY_RETURNING_METHODS.has(methodName)) return [];
+            throw new DatabaseUnavailableError();
           }
           // Real DB error (constraint violation, validation, etc) — let the caller handle it
           throw err;

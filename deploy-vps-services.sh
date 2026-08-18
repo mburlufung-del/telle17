@@ -52,5 +52,16 @@ docker compose --env-file .env.docker build "${services[@]}"
 echo "Starting the database and configured bot services..."
 docker compose --env-file .env.docker up -d --no-build "${services[@]}"
 
+echo "Checking PostgreSQL connectivity from the bot network..."
+probe_service="${configured_bots[0]}"
+if ! docker compose --env-file .env.docker run --rm --no-deps "$probe_service" \
+  node -e 'const { Client } = require("pg"); const c = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 }); c.connect().then(() => c.query("SELECT 1")).then(() => c.end()).catch((e) => { console.error("Database connection failed:", e.message); process.exit(1); });'; then
+  echo "❌ PostgreSQL is not reachable with the credentials configured for ${probe_service}."
+  echo "   The postgres_data volume may have been initialized with different credentials."
+  echo "   Update POSTGRES_USER, POSTGRES_PASSWORD, and POSTGRES_DB in .env.docker"
+  echo "   to match the existing volume, then rerun this script."
+  exit 1
+fi
+
 echo "Deployment status:"
 docker compose --env-file .env.docker ps

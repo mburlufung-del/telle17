@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, DatabaseUnavailableError } from "./storage";
+import { pool } from "./db";
 import { teleShopBot } from "./bot";
 import { SimpleObjectStorageService } from "./simpleObjectStorage";
 import { currencyService } from "./services/currency-service";
@@ -268,8 +269,11 @@ function registerAllRoutes(app: Express): void {
       } catch (dbError) {
         console.error("Database error during product creation:", dbError);
         if (!res.headersSent) {
-          res.status(500).json({ 
-            message: "Database error occurred while creating product",
+          const unavailable = dbError instanceof DatabaseUnavailableError;
+          res.status(unavailable ? 503 : 500).json({
+            message: unavailable
+              ? "Database unavailable. The VPS PostgreSQL connection must be repaired before products can be added."
+              : "Database error occurred while creating product",
             error: dbError instanceof Error ? dbError.message : "Database connection issue"
           });
         }
@@ -285,6 +289,25 @@ function registerAllRoutes(app: Express): void {
         error: error instanceof Error ? error.message : "Unknown error"
       });
     }
+  });
+
+  // Diagnostic endpoint for VPS operations. It intentionally returns only
+  // connection status, never credentials or raw database error details.
+  app.get("/api/system/status", async (_req, res) => {
+    let database = "online";
+    try {
+      await pool.query("SELECT 1");
+    } catch (error) {
+      database = "offline";
+      console.error("[SYSTEM STATUS] Database check failed:", error instanceof Error ? error.message : error);
+    }
+
+    const botReady = await teleShopBot.isReady().catch(() => false);
+    res.status(database === "online" && botReady ? 200 : 503).json({
+      status: database === "online" && botReady ? "healthy" : "degraded",
+      database,
+      bot: botReady ? "online" : "offline",
+    });
   });
 
   app.put("/api/products/:id", async (req, res) => {

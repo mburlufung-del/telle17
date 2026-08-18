@@ -2160,6 +2160,29 @@ ${businessHours}
               console.log(`[PRODUCT] Local read failed, falling back to URL:`, e?.message);
             }
           }
+          // Older products use /api/images/<id>. Those images are also
+          // persisted locally by the VPS upload route, so recover them after
+          // a container restart before asking Telegram to fetch a localhost
+          // or private URL.
+          const legacyImageMatch = product.imageUrl.match(/^\/api\/images\/([^/?#]+)$/);
+          if (legacyImageMatch && !Buffer.isBuffer(payload) && !process.env.PRIVATE_OBJECT_DIR) {
+            try {
+              const fs = await import('fs/promises');
+              const pathMod = await import('path');
+              const uploadDir = process.env.LOCAL_UPLOAD_DIR || '/app/uploads';
+              for (const ext of ['jpg', 'jpeg', 'png', 'gif', 'webp']) {
+                try {
+                  payload = await fs.readFile(pathMod.join(uploadDir, `${legacyImageMatch[1]}.${ext}`));
+                  console.log(`[PRODUCT] Loaded legacy local product image (${(payload as Buffer).length}B)`);
+                  break;
+                } catch {
+                  // Try the next supported extension.
+                }
+              }
+            } catch (e: any) {
+              console.log(`[PRODUCT] Legacy local image read failed:`, e?.message);
+            }
+          }
           sentMessage = await this.bot?.sendPhoto(chatId, payload as any, {
             caption: `📦 <b>${this.escapeHtml(product.name)}</b>\n💰 <b>${this.escapeHtml(localizedPrice.formattedPrice)}</b>`,
             parse_mode: 'HTML'

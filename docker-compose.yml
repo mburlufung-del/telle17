@@ -4,15 +4,15 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: teleshopuser
-      POSTGRES_PASSWORD: SecurePass123
-      POSTGRES_DB: teleshop
+      POSTGRES_USER: ${POSTGRES_USER:-teleshopuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-SecurePass123}
+      POSTGRES_DB: ${POSTGRES_DB:-teleshop}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U teleshopuser"]
+      test: ["CMD-SHELL", "pg_isready -U teleshopuser -d teleshop"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,12 +25,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT1_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5001}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot2:
     build: .
@@ -40,12 +42,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT2_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5002}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot3:
     build: .
@@ -55,12 +59,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT3_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5003}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot4:
     build: .
@@ -70,12 +76,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT4_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5004}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot5:
     build: .
@@ -85,12 +93,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT5_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5005}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot6:
     build: .
@@ -100,12 +110,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT6_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5006}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot7:
     build: .
@@ -115,12 +127,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT7_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5007}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot8:
     build: .
@@ -130,12 +144,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT8_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5008}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot9:
     build: .
@@ -145,12 +161,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT9_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5009}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot10:
     build: .
@@ -160,12 +178,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT10_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5010}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot11:
     build: .
@@ -175,12 +195,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT11_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5011}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot12:
     build: .
@@ -190,12 +212,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT12_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5012}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot13:
     build: .
@@ -205,12 +229,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT13_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5013}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot14:
     build: .
@@ -220,12 +246,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT14_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5014}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot15:
     build: .
@@ -235,12 +263,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT15_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5015}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot16:
     build: .
@@ -250,12 +280,14 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT16_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5016}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
   bot17:
     build: .
@@ -265,12 +297,15 @@ services:
       NODE_ENV: production
       PORT: 5000
       TELEGRAM_BOT_TOKEN: ${BOT17_TOKEN}
-      DATABASE_URL: postgresql://teleshopuser:SecurePass123@postgres:5432/teleshop
+      DATABASE_URL: postgresql://${POSTGRES_USER:-teleshopuser}:${POSTGRES_PASSWORD:-SecurePass123}@postgres:5432/${POSTGRES_DB:-teleshop}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5017}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    volumes:
+      - uploads_data:/app/uploads
 
 volumes:
   postgres_data:
+  uploads_data:

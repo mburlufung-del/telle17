@@ -226,6 +226,57 @@ pm2 restart teleshop-bot
 2. Verify PostgreSQL is running: `systemctl status postgresql`
 3. Test connection: `sudo -u postgres psql teleshop`
 
+### Docker VPS: Products Cannot Be Added
+
+The bot can show as online while product reads and writes fail if the
+application container cannot authenticate to the PostgreSQL container. The
+dashboard now exposes a safe status check:
+
+```bash
+curl http://127.0.0.1:5001/api/system/status
+```
+
+Expected result:
+
+```json
+{"status":"healthy","database":"online","bot":"online"}
+```
+
+If `database` is `offline`, do not delete `postgres_data`. Check the
+credentials used by the existing database volume and put the matching values
+in `.env.docker`:
+
+```dotenv
+POSTGRES_USER=...
+POSTGRES_PASSWORD=...
+POSTGRES_DB=teleshop
+```
+
+Then redeploy with the guarded script:
+
+```bash
+cd /var/www/telegrambot
+bash deploy-vps-services.sh
+```
+
+The script verifies the database connection from inside the bot network before
+reporting deployment success. It also preserves the PostgreSQL data volume and
+the shared product-image volume.
+
+If the database check fails, inspect the existing database without deleting
+anything:
+
+```bash
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs postgres --tail=100
+docker compose --env-file .env.docker exec -T postgres \
+  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c '\dt'
+```
+
+Only after the database status is `online` should products be added from the
+dashboard. A failed product save now returns a clear `503` database error
+instead of appearing to succeed and then disappearing.
+
 ### Nginx Issues
 
 ```bash
