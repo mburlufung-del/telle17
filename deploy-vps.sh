@@ -44,11 +44,15 @@ echo "📥 Cloning repository..."
 mkdir -p /var/www
 cd /var/www
 
+# Allow callers to override the repository, while keeping the project's
+# canonical GitHub repository as the safe default.
+REPO_URL="${REPO_URL:-https://github.com/mburlufung-del/telle17.git}"
+
 if [ -d "telegrambot" ]; then
     echo "⚠️  /var/www/telegrambot already exists; leaving it in place to protect the existing deployment and database configuration."
     echo "   Update it separately with git pull if needed."
 else
-    git clone https://github.com/TERRA237/telegrambotfinally.git telegrambot
+    git clone "$REPO_URL" telegrambot
 fi
 cd telegrambot
 

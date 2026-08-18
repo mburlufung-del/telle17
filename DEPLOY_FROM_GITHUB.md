@@ -24,7 +24,7 @@ cd /var/www/telegrambot
 
 # If you haven't set up Git yet:
 git init
-git remote add origin https://github.com/YOUR_USERNAME/teleshop-bot.git
+git remote add origin https://github.com/mburlufung-del/telle17.git
 
 # Pull latest changes
 git pull origin main
